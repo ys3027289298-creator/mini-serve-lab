@@ -1,0 +1,6 @@
+{
+  "name": "mini-serve-lab",
+  "type": "module",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}
