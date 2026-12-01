@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-12-01T18:29:29.560Z",
+  "scenario": {
+    "rows": 200000,
+    "pageSize": 20,
+    "totalPages": 10000,
+    "storyDeepPage": 10000
+  },
+  "conclusion1_cursor": {
+    "composition": "base64url(UTF-8(`${created_at_seconds}:${auto_increment_id}`))，键序 (created_at, id)，方向随 ORDER BY",
+    "fieldWidthsDigits": {
+      "timeSeconds": 10,
+      "autoIncrementIdBigint": 19
+    },
+    "maxLengthByFieldWidthChars": 40,
+    "gatewayTruncationSafeLineChars": 64,
+    "sampleCursorWithWideId": "MTczNTgxMzA1Njo5ODc2NTQzMjEw",
+    "sampleCursorLength": 28,
+    "actualMaxLengthUniform200k": 23,
+    "actualMaxLengthConcentrated200k": 23,
+    "withinGatewayLine": true
+  },
+  "conclusion2_compatibility": {
+    "criterion": "老客户端（offset 参数/旧版本）活跃请求占比 <= 按发布节奏设定的阈值时，下线 offset 路径",
+    "thresholdsByCadence": {
+      "forcedUpdate": 0.1,
+      "gradualRollout": 0.01,
+      "mixedOrUnknown": 0.05
+    },
+    "adoptionSimulation": {
+      "forced": {
+        "tauDays": 3,
+        "retirementThreshold": 0.1,
+        "daysToCrossThreshold": 6.9,
+        "weeksToCrossThreshold": 1,
+        "policyAtThresholdRetires": true,
+        "policyJustAboveDoesNotRetire": true
+      },
+      "gradual": {
+        "tauDays": 28,
+        "retirementThreshold": 0.01,
+        "daysToCrossThreshold": 128.9,
+        "weeksToCrossThreshold": 18.4,
+        "policyAtThresholdRetires": true,
+        "policyJustAboveDoesNotRetire": true
+      },
+      "mixed": {
+        "tauDays": 14,
+        "retirementThreshold": 0.05,
+        "daysToCrossThreshold": 41.9,
+        "weeksToCrossThreshold": 6,
+        "policyAtThresholdRetires": true,
+        "policyJustAboveDoesNotRetire": true
+      }
+    }
+  },
+  "conclusion3_pageJump": {
+    "estimator": "按主导键 created_at 在值域上线性插值目标分位 -> 二分定位锚点行 -> 前后修正到精确页首",
+    "uniformTimeDistribution": {
+      "method": "时间值域线性分位插值 -> 二分锚点 -> 沿有序结果前后修正到精确页首",
+      "totalPages": 10000,
+      "evaluatedPages": 10000,
+      "meanCorrectionRows": 2,
+      "medianCorrectionRows": 4,
+      "maxCorrectionRows": 4,
+      "meanRelativeOffsetError": 0.0001,
+      "meanCorrectionPages": 0.1,
+      "storyPage10000": {
+        "targetOffset": 199980,
+        "anchorIndex": 199976,
+        "correctionRows": 4,
+        "correctionDirection": "forward"
+      }
+    },
+    "concentratedTimeDistribution": {
+      "method": "时间值域线性分位插值 -> 二分锚点 -> 沿有序结果前后修正到精确页首",
+      "totalPages": 10000,
+      "evaluatedPages": 10000,
+      "meanCorrectionRows": 43572.28,
+      "medianCorrectionRows": 41964,
+      "maxCorrectionRows": 100299,
+      "meanRelativeOffsetError": 0.6009,
+      "meanCorrectionPages": 2178.614,
+      "storyPage10000": {
+        "targetOffset": 199980,
+        "anchorIndex": 199996,
+        "correctionRows": 16,
+        "correctionDirection": "backward"
+      }
+    },
+    "histogramBaselineComparison": {
+      "uniform": {
+        "bucketCount": 200,
+        "meanCorrectionRows": 2,
+        "medianCorrectionRows": 4,
+        "maxCorrectionRows": 4
+      },
+      "concentrated": {
+        "bucketCount": 200,
+        "meanCorrectionRows": 138.4,
+        "medianCorrectionRows": 120,
+        "maxCorrectionRows": 414
+      }
+    },
+    "note": "修正后页内容与精确 offset 切片逐行一致；误差只体现为修正扫描的行数"
+  },
+  "invariantDoublePass": {
+    "rows": 200000,
+    "pageSize": 20,
+    "totalPages": 10000,
+    "pass1Rows": 200000,
+    "pass2Rows": 200000,
+    "uniqueIdsPass1": 200000,
+    "twoPassesIdenticalSequence": true,
+    "matchesSortedCompositeOrder": true,
+    "noDuplicateNoMissing": true
+  }
+}
