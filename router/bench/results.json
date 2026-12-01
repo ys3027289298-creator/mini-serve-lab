@@ -1,0 +1,319 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-01T22:34:56.713Z",
+    "node": "v18.19.1",
+    "platform": "linux/x64",
+    "seed": 20261202,
+    "targetRoutes": 3200,
+    "routeCount": 3200,
+    "queryCount": 40007,
+    "buildRounds": 15,
+    "queryRounds": 7,
+    "rebuildEvery": 400
+  },
+  "workload": {
+    "distribution": {
+      "staticRoutes": 1050,
+      "paramRoutes": 1501,
+      "wildRoutes": 649
+    },
+    "maxPathSegments": 7,
+    "maxParamSegmentsPerRoute": 2,
+    "totalPatternSegments": 11808,
+    "segmentNodeWithoutSharing": 11808,
+    "prefixCompressionRatio": 2.776,
+    "treeDescribe": {
+      "nodes": 4253,
+      "staticEdges": 3212,
+      "paramEdges": 391,
+      "wildEdges": 649,
+      "routes": 3200,
+      "maxDepth": 7
+    },
+    "incrementalTreeDescribe": {
+      "nodes": 4253,
+      "staticEdges": 3212,
+      "paramEdges": 391,
+      "wildEdges": 649,
+      "routes": 3200,
+      "maxDepth": 7
+    },
+    "heapUsedMbBefore": 4.129,
+    "heapUsedMbAfter": 103.712
+  },
+  "correctness": {
+    "ok": true,
+    "cases": [
+      {
+        "q": "/users/list",
+        "expected": "/users/list",
+        "got": "/users/list",
+        "ok": true
+      },
+      {
+        "q": "/users/42",
+        "expected": "/users/:id",
+        "got": "/users/:id",
+        "ok": true
+      },
+      {
+        "q": "/users/list/posts",
+        "expected": "/users/:id/posts",
+        "got": "/users/:id/posts",
+        "ok": true
+      },
+      {
+        "q": "/users/42/posts/7",
+        "expected": "/users/:id/posts/:postId",
+        "got": "/users/:id/posts/:postId",
+        "ok": true
+      },
+      {
+        "q": "/files/photos/2024/jan/a.png",
+        "expected": "/files/photos/:year/*",
+        "got": "/files/photos/:year/*",
+        "ok": true
+      },
+      {
+        "q": "/a/b",
+        "expected": "/a/b",
+        "got": "/a/b",
+        "ok": true
+      },
+      {
+        "q": "/a/zzz",
+        "expected": "/a/:x",
+        "got": "/a/:x",
+        "ok": true
+      },
+      {
+        "q": "/a/zzz/extra",
+        "expected": "/a/*",
+        "got": "/a/*",
+        "ok": true
+      }
+    ]
+  },
+  "determinism": {
+    "canonicalEqualTwoBuilds": true,
+    "shuffledInsertEqual": true,
+    "queryResultsEqual": true,
+    "canonicalBytes": 242763,
+    "buildProductsEqual": true
+  },
+  "buildStrategies": {
+    "oneShot": {
+      "roundsMs": [
+        5.783,
+        3.773,
+        6.509,
+        2.551,
+        4.727,
+        3.036,
+        5.021,
+        2.71,
+        4.821,
+        2.581,
+        4.983,
+        2.5,
+        4.921,
+        2.583,
+        4.723
+      ],
+      "buildMsMedian": 4.723
+    },
+    "incrementalRebuild": {
+      "roundsMs": [
+        32.771,
+        19.552,
+        24.092,
+        20.042,
+        20.283,
+        20.579,
+        23.954,
+        21.783,
+        21.074,
+        34.155,
+        24.743,
+        18.945,
+        19.807,
+        23.282,
+        19.808
+      ],
+      "buildMsMedian": 21.074,
+      "rebuildCount": 8,
+      "insertMsSum": 2.689,
+      "rebuildMsSum": 17.008,
+      "incrementalOnlyBuildMs": 5.077
+    }
+  },
+  "queryTiming": {
+    "linearScan": {
+      "roundsMs": [
+        6980.622,
+        6957.167,
+        6914.077
+      ],
+      "medianTotalMs": 6957.167,
+      "nsPerReq": 173898.748,
+      "hitCount": 37771
+    },
+    "oneshotTrie": {
+      "roundsMs": [
+        38.645,
+        33.652,
+        21.21,
+        21.685,
+        24.424,
+        21.387,
+        23.108
+      ],
+      "medianTotalMs": 23.108,
+      "nsPerReq": 577.595,
+      "hitCount": 37771
+    },
+    "incrementalTrie": {
+      "roundsMs": [
+        22.198,
+        21.22,
+        20.648,
+        20.114,
+        20.067,
+        19.855,
+        20.01
+      ],
+      "medianTotalMs": 20.114,
+      "nsPerReq": 502.768,
+      "hitCount": 37771
+    },
+    "speedupVsLinear": 301.074
+  },
+  "worstCase": {
+    "formula": "edgeVisits <= L*(fallbacks+1); paramFallbacks <= P in fallback-chain regime -> O(L*(P+1))",
+    "mainTable": {
+      "Lmax": 7,
+      "Pmax": 2,
+      "taskBoundSteps": 21,
+      "observedMaxEdgeVisits": 8,
+      "observedMaxFallbacks": 8,
+      "observedMaxParamFallbacks": 2,
+      "worstPath": "/api/v1/analytics/61731/attachments/42982/r546/extra-754",
+      "worstQueryTrieNsMedian": 418.704,
+      "worstQueryTrieNsMaxRound": 537.284,
+      "boundViolations": 0,
+      "paramBoundViolations": 0
+    },
+    "fallbackLadder": {
+      "path": "/x/x/x/x/x/x",
+      "L": 6,
+      "stats": {
+        "edgeVisits": 11,
+        "fallbacks": 5,
+        "paramFallbacks": 5,
+        "staticBranches": 5,
+        "paramBranches": 6,
+        "wildHits": 0,
+        "maxDepth": 6
+      },
+      "triePerCallNsMedian": 404.675,
+      "triePerCallNsMaxRound": 466.009,
+      "linearPerCallNsMedian": 339.343
+    },
+    "binaryStorm": {
+      "D": 11,
+      "routeCount": 2048,
+      "path": "/x/x/x/x/x/x/x/x/x/x/x/x",
+      "L": 12,
+      "treeNodes": 4095,
+      "stats": {
+        "edgeVisits": 4094,
+        "fallbacks": 4094,
+        "paramFallbacks": 2047,
+        "staticBranches": 2047,
+        "paramBranches": 2047,
+        "wildHits": 0,
+        "maxDepth": 11
+      },
+      "triePerCallNsMedian": 66652.756,
+      "triePerCallNsMaxRound": 93296.961,
+      "linearPerCallNsMedian": 914922.54,
+      "linearPerCallNsMaxRound": 969461.48
+    },
+    "wildcardHeavy": {
+      "routeCount": 2210,
+      "path": "/w0/w1/w2/w3/w4/w5/w6/w7/w8/w9/deep/a/b",
+      "treeDescribe": {
+        "nodes": 6722,
+        "staticEdges": 4513,
+        "paramEdges": 0,
+        "wildEdges": 2208,
+        "routes": 2210,
+        "maxDepth": 11
+      },
+      "stats": {
+        "edgeVisits": 11,
+        "fallbacks": 0,
+        "paramFallbacks": 0,
+        "staticBranches": 10,
+        "paramBranches": 0,
+        "wildHits": 1,
+        "maxDepth": 10
+      },
+      "triePerCallNsMedian": 490.021,
+      "triePerCallNsMaxRound": 671.277
+    },
+    "worstMatchCostNsUpper": 93296.961,
+    "worstMatchSteadyNs": 66652.756
+  },
+  "hotUpdate": {
+    "swap": {
+      "amortizedNsMedian": 11.24,
+      "sampleMedianNs": 41.991,
+      "sampleP99Ns": 52.005,
+      "sampleP999Ns": 82.999,
+      "sampleP9999Ns": 1079.977,
+      "sampleMaxNs": 2393518.984
+    },
+    "swapBatchCount": 200000,
+    "swapSampleCount": 100000,
+    "hotUpdateMaxPauseUs": 1.08,
+    "hotUpdateP999PauseUs": 0.083,
+    "swapSampleRawMaxUs": 2393.519,
+    "pauseBudgetUs": 1.1,
+    "inlineRebuildBlockingMsMedian": 4.723,
+    "concurrency": {
+      "swaps": 200,
+      "queries": 20000,
+      "snapshotMismatches": 0,
+      "checkedHits": 17500,
+      "withSwapPerQueryNsMedian": 215.484,
+      "withSwapPerQueryNsMax": 660.142,
+      "noSwapPerQueryNsMedian": 214.954,
+      "noSwapPerQueryNsMax": 1507.126
+    }
+  },
+  "ranking": [
+    {
+      "strategy": "oneshot-trie",
+      "buildMs": 4.723,
+      "queryTotalMs": 23.108,
+      "totalMs": 27.831,
+      "queryNsPerReq": 577.595
+    },
+    {
+      "strategy": "incremental-rebuild-trie",
+      "buildMs": 21.074,
+      "queryTotalMs": 20.114,
+      "totalMs": 41.188,
+      "queryNsPerReq": 502.768
+    },
+    {
+      "strategy": "linear-scan",
+      "buildMs": 1.989,
+      "queryTotalMs": 6957.167,
+      "totalMs": 6959.156,
+      "queryNsPerReq": 173898.748
+    }
+  ],
+  "chosen": "oneshot-trie"
+}

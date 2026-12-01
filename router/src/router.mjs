@@ -33,3 +33,15 @@ export function score(compiled) {
   for (const c of compiled) s += c.kind === 'static' ? 100 : c.kind === 'param' ? 10 : 1;
   return s;
 }
+
+// 段式前缀树实现（静态独立子节点 + 静态优先/失败回退 + 整表指针交换热更新），
+// 详见 ./trie.mjs 与 ../BENCHMARK.md。上面的 compile/match/score 保留为线性基线。
+export {
+  SEG_KIND,
+  splitPathname,
+  parsePattern,
+  RouteTree,
+  HotRouter,
+  buildRouteTree,
+  reload,
+} from './trie.mjs';
