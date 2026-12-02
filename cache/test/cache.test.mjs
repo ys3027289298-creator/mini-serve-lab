@@ -71,3 +71,45 @@ test('加载抛错后可重试', async () => {
   const v = await c.get('k', async () => 42);
   assert.equal(v, 42);
 });
+
+test('回源 304 后刷新时间戳，不再二次回源', async () => {
+  const cl = clock();
+  let loads = 0, revalidations = 0;
+  const c = createCache({ ttlMs: 100, now: cl.now });
+  const etag = '"abc"';
+  await c.set('k', 'old', { etag });
+  cl.tick(200); // 过期
+  const v = await c.getWithRevalidation('k', {
+    revalidate: async () => { revalidations++; return { notModified: true, etag }; },
+  });
+  assert.equal(v, 'old'); // 304 复用旧 body
+  assert.equal(revalidations, 1);
+  // 时间戳已更新，TTL 内不再回源
+  cl.tick(50);
+  await c.getWithRevalidation('k', {
+    revalidate: async () => { revalidations++; return { notModified: true, etag }; },
+  });
+  assert.equal(revalidations, 1);
+});
+test('回源 200 时更新内容与标记', async () => {
+  const cl = clock();
+  const c = createCache({ ttlMs: 100, now: cl.now });
+  await c.set('k', 'old', { etag: '"v1"' });
+  cl.tick(200);
+  const v = await c.getWithRevalidation('k', {
+    revalidate: async () => ({ value: 'new', etag: '"v2"' }),
+  });
+  assert.equal(v, 'new');
+  assert.equal(c.etagOf('k'), '"v2"');
+  assert.equal(c.entryOf('k').value, 'new');
+});
+test('没命中 304 时沿用旧的 etag 不动', async () => {
+  const cl = clock();
+  const c = createCache({ ttlMs: 100, now: cl.now });
+  await c.set('k', 'old', { etag: '"v1"' });
+  cl.tick(200);
+  await c.getWithRevalidation('k', {
+    revalidate: async () => ({ notModified: true }), // 不带新标记
+  });
+  assert.equal(c.etagOf('k'), '"v1"');
+});
