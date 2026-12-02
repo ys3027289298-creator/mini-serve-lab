@@ -1,0 +1,347 @@
+{
+  "generatedAt": "2026-12-02T16:33:26.180Z",
+  "scenario": "mini-serve-lab cors：带凭据回显来源 / 预检缓存时长 / 头部生成位置",
+  "node": "v18.19.1",
+  "conclusions": {
+    "c1_originMatch": {
+      "rule": "whitelist-exact-echo",
+      "ruleCode": 1,
+      "subdomainWildcardMaxLevels": 1,
+      "formula": "Access-Control-Allow-Origin === requestOrigin && matchOrigin(requestOrigin, allowlist)",
+      "batchSize": 14,
+      "matched": 8,
+      "rejected": 6,
+      "exactEchoCount": 8,
+      "falseAllowCount": 0,
+      "wildcardWithCredentialsConfigValid": {
+        "ok": false,
+        "reason": "wildcard_with_credentials"
+      }
+    },
+    "c2_preflightMaxAge": {
+      "maxAgeSeconds": 300,
+      "changeIntervalSeconds": 3600,
+      "safetyRatio": 12,
+      "capSeconds": 600,
+      "ratioMaxAgeToInterval": 0.0833,
+      "rule": "maxAge = min(cap, floor(changeInterval / safetyRatio))，且严格 < changeInterval",
+      "simulation": {
+        "60": [
+          {
+            "maxAge": 60,
+            "seed": 42,
+            "changeEvents": 714,
+            "maxLagSeconds": 60,
+            "meanLagSeconds": 55.1,
+            "staleCacheWindowSeconds": 39373,
+            "stalePreflightHits": 3577,
+            "relErrVsNominal": 0
+          },
+          {
+            "maxAge": 60,
+            "seed": 7,
+            "changeEvents": 705,
+            "maxLagSeconds": 60,
+            "meanLagSeconds": 55.2,
+            "staleCacheWindowSeconds": 38906,
+            "stalePreflightHits": 3533,
+            "relErrVsNominal": 0
+          },
+          {
+            "maxAge": 60,
+            "seed": 20261203,
+            "changeEvents": 707,
+            "maxLagSeconds": 60,
+            "meanLagSeconds": 55.1,
+            "staleCacheWindowSeconds": 38943,
+            "stalePreflightHits": 3545,
+            "relErrVsNominal": 0
+          }
+        ],
+        "300": [
+          {
+            "maxAge": 300,
+            "seed": 42,
+            "changeEvents": 714,
+            "maxLagSeconds": 300,
+            "meanLagSeconds": 295.1,
+            "staleCacheWindowSeconds": 210733,
+            "stalePreflightHits": 20713,
+            "relErrVsNominal": 0
+          },
+          {
+            "maxAge": 300,
+            "seed": 7,
+            "changeEvents": 705,
+            "maxLagSeconds": 300,
+            "meanLagSeconds": 295.2,
+            "staleCacheWindowSeconds": 208106,
+            "stalePreflightHits": 20453,
+            "relErrVsNominal": 0
+          },
+          {
+            "maxAge": 300,
+            "seed": 20261203,
+            "changeEvents": 707,
+            "maxLagSeconds": 300,
+            "meanLagSeconds": 295.1,
+            "staleCacheWindowSeconds": 208623,
+            "stalePreflightHits": 20513,
+            "relErrVsNominal": 0
+          }
+        ],
+        "600": [
+          {
+            "maxAge": 600,
+            "seed": 42,
+            "changeEvents": 714,
+            "maxLagSeconds": 600,
+            "meanLagSeconds": 595.1,
+            "staleCacheWindowSeconds": 424933,
+            "stalePreflightHits": 42133,
+            "relErrVsNominal": 0
+          },
+          {
+            "maxAge": 600,
+            "seed": 7,
+            "changeEvents": 705,
+            "maxLagSeconds": 600,
+            "meanLagSeconds": 595.2,
+            "staleCacheWindowSeconds": 419606,
+            "stalePreflightHits": 41603,
+            "relErrVsNominal": 0
+          },
+          {
+            "maxAge": 600,
+            "seed": 20261203,
+            "changeEvents": 707,
+            "maxLagSeconds": 600,
+            "meanLagSeconds": 595.1,
+            "staleCacheWindowSeconds": 420723,
+            "stalePreflightHits": 41723,
+            "relErrVsNominal": 0
+          }
+        ]
+      },
+      "seedSpread": {
+        "60": {
+          "min": 60,
+          "max": 60,
+          "spreadPct": 0
+        },
+        "300": {
+          "min": 300,
+          "max": 300,
+          "spreadPct": 0
+        },
+        "600": {
+          "min": 600,
+          "max": 600,
+          "spreadPct": 0
+        }
+      },
+      "conclusion": "采纳 300s：最坏陈旧滞后约 300s，较旧基线 600s 的约 600s 缩短一半"
+    },
+    "c3_headerLocation": {
+      "chosen": "application",
+      "code": 1,
+      "location": "application-only",
+      "ranking": [
+        {
+          "key": "application",
+          "code": 1,
+          "configScatter": 1,
+          "debugDifficulty": 2,
+          "seesBusiness": true
+        },
+        {
+          "key": "gateway",
+          "code": 2,
+          "configScatter": 1,
+          "debugDifficulty": 4,
+          "seesBusiness": false
+        }
+      ],
+      "rejectedDual": {
+        "key": "dual",
+        "code": 3,
+        "label": "网关 + 应用双写（本次事故态）",
+        "configScatter": 2,
+        "debugDifficulty": 5,
+        "seesBusiness": true,
+        "crossBoundary": true,
+        "duplicateRisk": "两个 ACAO 值，浏览器处理不一致"
+      },
+      "singleProducerDuplicates": [],
+      "dualProducerDuplicates": [
+        {
+          "name": "access-control-allow-origin",
+          "occurrences": 2,
+          "layers": [
+            "gateway-cors",
+            "app-cors-middleware"
+          ],
+          "values": [
+            "https://a.com",
+            "https://a.com"
+          ]
+        },
+        {
+          "name": "access-control-allow-credentials",
+          "occurrences": 2,
+          "layers": [
+            "gateway-cors",
+            "app-cors-middleware"
+          ],
+          "values": [
+            "true",
+            "true"
+          ]
+        }
+      ],
+      "gatewayConfigArtifact": "cors/gateway/nginx-cors.example.conf",
+      "rule": "CORS 头只在一处生成：应用中间件唯一生成，网关透传不写 Access-Control-*"
+    }
+  },
+  "replayInProcess": {
+    "runs": 3,
+    "identical": true,
+    "cases": 14
+  },
+  "replayOverHttp": {
+    "cases": 5,
+    "rounds": 2,
+    "headerSnapshotsIdentical": true,
+    "rounds_detail": {
+      "round1": [
+        {
+          "id": "H01-cred-preflight",
+          "status": 204,
+          "snapshot": {
+            "access-control-allow-origin": "https://a.com",
+            "access-control-allow-methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+            "access-control-allow-headers": "x-token",
+            "access-control-max-age": "300",
+            "access-control-allow-credentials": "true",
+            "vary": "Origin"
+          },
+          "acaoRawLines": 1
+        },
+        {
+          "id": "H02-cred-get",
+          "status": 200,
+          "snapshot": {
+            "access-control-allow-origin": "https://a.com",
+            "access-control-allow-credentials": "true",
+            "vary": "Origin"
+          },
+          "acaoRawLines": 1
+        },
+        {
+          "id": "H03-wildcard-preflight",
+          "status": 204,
+          "snapshot": {
+            "access-control-allow-origin": "https://shop.a.com",
+            "access-control-allow-methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+            "access-control-max-age": "300",
+            "access-control-allow-credentials": "true",
+            "vary": "Origin"
+          },
+          "acaoRawLines": 1
+        },
+        {
+          "id": "H04-multilevel-reject",
+          "status": 204,
+          "snapshot": {},
+          "acaoRawLines": 0
+        },
+        {
+          "id": "H05-foreign-reject",
+          "status": 200,
+          "snapshot": {},
+          "acaoRawLines": 0
+        }
+      ],
+      "round2": [
+        {
+          "id": "H01-cred-preflight",
+          "status": 204,
+          "snapshot": {
+            "access-control-allow-origin": "https://a.com",
+            "access-control-allow-methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+            "access-control-allow-headers": "x-token",
+            "access-control-max-age": "300",
+            "access-control-allow-credentials": "true",
+            "vary": "Origin"
+          },
+          "acaoRawLines": 1
+        },
+        {
+          "id": "H02-cred-get",
+          "status": 200,
+          "snapshot": {
+            "access-control-allow-origin": "https://a.com",
+            "access-control-allow-credentials": "true",
+            "vary": "Origin"
+          },
+          "acaoRawLines": 1
+        },
+        {
+          "id": "H03-wildcard-preflight",
+          "status": 204,
+          "snapshot": {
+            "access-control-allow-origin": "https://shop.a.com",
+            "access-control-allow-methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+            "access-control-max-age": "300",
+            "access-control-allow-credentials": "true",
+            "vary": "Origin"
+          },
+          "acaoRawLines": 1
+        },
+        {
+          "id": "H04-multilevel-reject",
+          "status": 204,
+          "snapshot": {},
+          "acaoRawLines": 0
+        },
+        {
+          "id": "H05-foreign-reject",
+          "status": 200,
+          "snapshot": {},
+          "acaoRawLines": 0
+        }
+      ]
+    }
+  },
+  "duplicateHeaderReproduction": {
+    "dualRawAcaoLines": 2,
+    "pureModelDuplicates": [
+      {
+        "name": "access-control-allow-origin",
+        "occurrences": 2,
+        "layers": [
+          "gateway-cors",
+          "app-cors-middleware"
+        ],
+        "values": [
+          "https://a.com",
+          "https://a.com"
+        ]
+      },
+      {
+        "name": "access-control-allow-credentials",
+        "occurrences": 2,
+        "layers": [
+          "gateway-cors",
+          "app-cors-middleware"
+        ],
+        "values": [
+          "true",
+          "true"
+        ]
+      }
+    ]
+  },
+  "failures": [],
+  "ok": true
+}
