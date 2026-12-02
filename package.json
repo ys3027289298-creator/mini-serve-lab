@@ -2,5 +2,8 @@
   "name": "mini-serve-lab",
   "type": "module",
   "private": true,
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "timeout:report": "node timeout/bench/governance-report.mjs"
+  }
 }
