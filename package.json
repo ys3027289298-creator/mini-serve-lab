@@ -2,5 +2,8 @@
   "name": "mini-serve-lab",
   "type": "module",
   "private": true,
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "bench:session": "node session/bench/run-session-bench.mjs"
+  }
 }

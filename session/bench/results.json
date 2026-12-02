@@ -1,0 +1,424 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-02T16:35:38.406Z",
+    "node": "v18.19.1",
+    "seeds": [
+      20261203,
+      7,
+      4242
+    ],
+    "note": "全部随机过程使用固定种子的 mulberry32；时间用虚拟时钟；无外部依赖。"
+  },
+  "acceptance": {
+    "replay": {
+      "fullTraceTwiceIdentical": true,
+      "recordedSuffixTwiceIdentical": true,
+      "suffixAllAuthenticated": true,
+      "suffixSessionIdsStable": true
+    },
+    "gateSummary": {
+      "replay": true,
+      "mutualKickBattery": true,
+      "fingerprint": true,
+      "routing": true,
+      "storageChoice": true
+    },
+    "all": true
+  },
+  "conclusions": {
+    "sessionIdTiming": {
+      "canonicalRule": "会话 id 仅在登录时生成一次；有效期内恒定；touch 只续期不换 id；过期或主动登出才失效",
+      "generationsPerLoginLifetime": 1,
+      "rotationsPerRequest": 0,
+      "replayMismatches": 0,
+      "gates": {
+        "fullTraceTwiceIdentical": true,
+        "recordedSuffixTwiceIdentical": true,
+        "suffixAllAuthenticated": true,
+        "suffixSessionIdsStable": true
+      },
+      "mutualKickBattery": {
+        "fixedFalseKickRate": 0,
+        "buggyFalseKickRate": 0.5,
+        "buggyTraceInfectionRate": 1,
+        "seedSpreadPct": 0
+      }
+    },
+    "fingerprint": {
+      "formula": "设备身份 = 硬件特征(model, osVersion, ...) + 安装实例随机标识 installId",
+      "installIdLifecycle": "首次启动生成并持久化；同安装后续启动复用；卸载重装（存储清空）才重新生成",
+      "bitWidthRule": "bits 由同型号设备可能数量 N 与目标碰撞风险 ε 按生日界定出：b >= ceil(log2(N(N-1)/(2ε)))",
+      "canonicalBits": 128,
+      "canonicalPlanningPopulation": 10000000,
+      "planAt10M": {
+        "minBits": 76,
+        "byteBits": 80
+      },
+      "naiveHardwareOnlyDistinctAmong10kSameModel": 1,
+      "enrichedDistinctAmong10k": 10000,
+      "millionScaleCollisions72": 0,
+      "millionScaleCollisions128": 0
+    },
+    "dcRouting": {
+      "rule": "会话是强一致数据：读固定路由到主库（primary-pin）或使用中心化共享存储（centralized），不走就近机房缓存",
+      "selectedPolicy": "primary-pin",
+      "primaryReadRatio": 1,
+      "mismatchRatePrimaryPin": 0,
+      "mismatchRateCentralized": 0,
+      "mismatchRateNearestCache": 0.09068376068376069,
+      "officeHomeSymptomReproduced": true,
+      "ipBindingCounterexample": {
+        "defaultDesignFalseKicks": 0,
+        "ipBoundRejectRate": 1
+      }
+    },
+    "storageChoice": {
+      "compare": "服务端有状态会话 vs 签名令牌",
+      "rankingCriteria": [
+        "logoutTimelinessMs asc（登出时效，安全硬门槛）",
+        "serverStorageBytesPerSession asc（存储成本）"
+      ],
+      "ranking": [
+        {
+          "id": "stateful-server-session",
+          "logoutTimelinessMs": 0,
+          "serverStorageBytesPerSession": 291
+        },
+        {
+          "id": "signed-stateless-token",
+          "logoutTimelinessMs": 60000,
+          "serverStorageBytesPerSession": 0
+        }
+      ],
+      "selected": "stateful-server-session",
+      "reason": "本系统要求最多两会话、设备指纹绑定、改密后 destroyAll 即时踢人——这些裁决都依赖服务端权威状态；有状态方案登出时效 0ms，单会话记录实测约 291 字节，百万会话约 278MB（主库，副本另计），成本可接受；令牌方案服务端零存储但踢人最坏等 60s，与事故诉求冲突。"
+    }
+  },
+  "parts": {
+    "replay": {
+      "traceSteps": 62,
+      "callSteps": 60,
+      "firstDivergence": null,
+      "suffixFirstDivergence": null
+    },
+    "mutualKick": {
+      "trialsPerSeed": 2000,
+      "seeds": [
+        {
+          "seed": 20261203,
+          "trials": 2000,
+          "totalCalls": 80000,
+          "fixedConflictCalls": 0,
+          "fixedFalseKickRate": 0,
+          "fixedInfectedTraces": 0,
+          "fixedInfectionRate": 0,
+          "replayMismatchTraces": 0,
+          "buggyConflictCalls": 40000,
+          "buggyFalseKickRate": 0.5,
+          "buggyInfectedTraces": 2000,
+          "buggyInfectionRate": 1
+        },
+        {
+          "seed": 7,
+          "trials": 2000,
+          "totalCalls": 80000,
+          "fixedConflictCalls": 0,
+          "fixedFalseKickRate": 0,
+          "fixedInfectedTraces": 0,
+          "fixedInfectionRate": 0,
+          "replayMismatchTraces": 0,
+          "buggyConflictCalls": 40000,
+          "buggyFalseKickRate": 0.5,
+          "buggyInfectedTraces": 2000,
+          "buggyInfectionRate": 1
+        },
+        {
+          "seed": 4242,
+          "trials": 2000,
+          "totalCalls": 80000,
+          "fixedConflictCalls": 0,
+          "fixedFalseKickRate": 0,
+          "fixedInfectedTraces": 0,
+          "fixedInfectionRate": 0,
+          "replayMismatchTraces": 0,
+          "buggyConflictCalls": 40000,
+          "buggyFalseKickRate": 0.5,
+          "buggyInfectedTraces": 2000,
+          "buggyInfectionRate": 1
+        }
+      ],
+      "fixedFalseKickRateMean": 0,
+      "buggyFalseKickRateMean": 0.5,
+      "buggyInfectionRateMean": 1,
+      "fixedReplayMismatchTraces": 0,
+      "buggyInfectionSpreadPct": 0
+    },
+    "fingerprint": {
+      "grid": [
+        {
+          "sameModelDevices": 1000,
+          "minBits": 49,
+          "byteBits": 56,
+          "formula": "b >= ceil(log2(N(N-1)/(2*risk))) = 49",
+          "collisionAtMinBits": 8.872902412804251e-10,
+          "collisionAt128": 0
+        },
+        {
+          "sameModelDevices": 10000,
+          "minBits": 56,
+          "byteBits": 56,
+          "formula": "b >= ceil(log2(N(N-1)/(2*risk))) = 56",
+          "collisionAtMinBits": 6.938200014516838e-10,
+          "collisionAt128": 0
+        },
+        {
+          "sameModelDevices": 100000,
+          "minBits": 63,
+          "byteBits": 64,
+          "formula": "b >= ceil(log2(N(N-1)/(2*risk))) = 63",
+          "collisionAtMinBits": 5.420957016610828e-10,
+          "collisionAt128": 0
+        },
+        {
+          "sameModelDevices": 1000000,
+          "minBits": 69,
+          "byteBits": 72,
+          "formula": "b >= ceil(log2(N(N-1)/(2*risk))) = 69",
+          "collisionAtMinBits": 8.470321111175849e-10,
+          "collisionAt128": 0
+        },
+        {
+          "sameModelDevices": 10000000,
+          "minBits": 76,
+          "byteBits": 80,
+          "formula": "b >= ceil(log2(N(N-1)/(2*risk))) = 76",
+          "collisionAtMinBits": 6.617444370249359e-10,
+          "collisionAt128": 0
+        },
+        {
+          "sameModelDevices": 100000000,
+          "minBits": 83,
+          "byteBits": 88,
+          "formula": "b >= ceil(log2(N(N-1)/(2*risk))) = 83",
+          "collisionAtMinBits": 5.169878969368824e-10,
+          "collisionAt128": 0
+        }
+      ],
+      "monteCarlo": {
+        "nPerCell": 200000,
+        "seeds": [
+          {
+            "seed": 20261203,
+            "byBits": {
+              "16": {
+                "n": 200000,
+                "distinct": 62501,
+                "collisions": 137499,
+                "collisionRate": 0.687495
+              },
+              "32": {
+                "n": 200000,
+                "distinct": 199995,
+                "collisions": 5,
+                "collisionRate": 0.000025
+              },
+              "48": {
+                "n": 200000,
+                "distinct": 200000,
+                "collisions": 0,
+                "collisionRate": 0
+              },
+              "64": {
+                "n": 200000,
+                "distinct": 200000,
+                "collisions": 0,
+                "collisionRate": 0
+              },
+              "128": {
+                "n": 200000,
+                "distinct": 200000,
+                "collisions": 0,
+                "collisionRate": 0
+              }
+            }
+          },
+          {
+            "seed": 7,
+            "byBits": {
+              "16": {
+                "n": 200000,
+                "distinct": 62362,
+                "collisions": 137638,
+                "collisionRate": 0.68819
+              },
+              "32": {
+                "n": 200000,
+                "distinct": 199996,
+                "collisions": 4,
+                "collisionRate": 0.00002
+              },
+              "48": {
+                "n": 200000,
+                "distinct": 200000,
+                "collisions": 0,
+                "collisionRate": 0
+              },
+              "64": {
+                "n": 200000,
+                "distinct": 200000,
+                "collisions": 0,
+                "collisionRate": 0
+              },
+              "128": {
+                "n": 200000,
+                "distinct": 200000,
+                "collisions": 0,
+                "collisionRate": 0
+              }
+            }
+          },
+          {
+            "seed": 4242,
+            "byBits": {
+              "16": {
+                "n": 200000,
+                "distinct": 62539,
+                "collisions": 137461,
+                "collisionRate": 0.687305
+              },
+              "32": {
+                "n": 200000,
+                "distinct": 199994,
+                "collisions": 6,
+                "collisionRate": 0.00003
+              },
+              "48": {
+                "n": 200000,
+                "distinct": 200000,
+                "collisions": 0,
+                "collisionRate": 0
+              },
+              "64": {
+                "n": 200000,
+                "distinct": 200000,
+                "collisions": 0,
+                "collisionRate": 0
+              },
+              "128": {
+                "n": 200000,
+                "distinct": 200000,
+                "collisions": 0,
+                "collisionRate": 0
+              }
+            }
+          }
+        ]
+      },
+      "millionScale": {
+        "72": {
+          "n": 1000000,
+          "distinct": 1000000,
+          "collisions": 0
+        },
+        "128": {
+          "n": 1000000,
+          "distinct": 1000000,
+          "collisions": 0
+        }
+      },
+      "naiveCollapseDistinct": 1,
+      "enrichedDistinct": 10000
+    },
+    "routing": {
+      "battery": {
+        "primary-pin": {
+          "totalReads": 23400,
+          "mismatchReads": 0,
+          "mismatchRate": 0,
+          "staleAcceptAfterRevoke": 0,
+          "crossDcOppositeTrials": 0,
+          "trials": 900
+        },
+        "centralized": {
+          "totalReads": 23400,
+          "mismatchReads": 0,
+          "mismatchRate": 0,
+          "staleAcceptAfterRevoke": 0,
+          "crossDcOppositeTrials": 0,
+          "trials": 900
+        },
+        "nearest-cache": {
+          "totalReads": 23400,
+          "mismatchReads": 2122,
+          "mismatchRate": 0.09068376068376069,
+          "staleAcceptAfterRevoke": 2122,
+          "crossDcOppositeTrials": 415,
+          "trials": 900
+        }
+      },
+      "officeHome": {
+        "officeAuthenticated": false,
+        "homeAuthenticated": true,
+        "reproduced": true
+      },
+      "primaryPinSameScript": {
+        "office": false,
+        "home": false
+      },
+      "ipCounterexample": {
+        "trials": 500,
+        "defaultFalseKicks": 0,
+        "ipBoundRejects": 500
+      }
+    },
+    "storage": {
+      "measured": {
+        "statefulRecordBytes": 291,
+        "tokenBytesMean": 135.8,
+        "tokenVerifyOpUs": 6.131,
+        "statefulTouchOpUs": 0.091,
+        "tokenTtlMs": 60000,
+        "tokenWorstCaseKickDelayMs": 60000,
+        "tokenScenarioRevokeAtMs": 10000,
+        "tokenScenarioKickDelayMs": 50000,
+        "tokenStillAcceptedAtRevoke": true,
+        "tokenAcceptedBeforeExpiry": true,
+        "tokenRejectedAtExpiry": true,
+        "statefulRejectedImmediately": true,
+        "scaleSessions": 1000000,
+        "statefulStorageAt1MMB": 278
+      },
+      "approaches": [
+        {
+          "id": "stateful-server-session",
+          "logoutTimelinessMs": 0,
+          "kickSemantics": "即时（destroy/destroyAll 后下一次校验即拒）",
+          "serverStorageBytesPerSession": 291,
+          "serverStorageBytesAt1M": 291000000,
+          "clientTokenBytes": 0,
+          "throughputOpUs": 0.09144645035266877,
+          "needsSharedStore": true,
+          "supportsInstantKickAll": true
+        },
+        {
+          "id": "signed-stateless-token",
+          "logoutTimelinessMs": 60000,
+          "scenarioKickDelayMs": 50000,
+          "kickSemantics": "无状态不可召回；撤销后最坏 60000ms（本剧本实测剩余 50000ms）内仍有效",
+          "serverStorageBytesPerSession": 0,
+          "serverStorageBytesAt1M": 0,
+          "clientTokenBytes": 136,
+          "throughputOpUs": 6.131096994876861,
+          "needsSharedStore": false,
+          "supportsInstantKickAll": false,
+          "caveat": "要即时踢人必须加吊销名单/短 TTL+刷新令牌，会重新引入共享存储与存储成本"
+        }
+      ],
+      "ranking": [
+        "stateful-server-session",
+        "signed-stateless-token"
+      ],
+      "selected": "stateful-server-session"
+    }
+  }
+}
