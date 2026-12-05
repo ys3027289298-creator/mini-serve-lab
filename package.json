@@ -2,5 +2,8 @@
   "name": "mini-serve-lab",
   "type": "module",
   "private": true,
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "verify:cookie": "node cookie/verify.mjs"
+  }
 }
