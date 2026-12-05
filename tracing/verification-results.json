@@ -1,0 +1,421 @@
+{
+  "generatedAt": "2026-12-05T20:16:28.853Z",
+  "seed": 20261206,
+  "note": "固定种子流量回放；所有 C 策略数字由 tracing/src/tracing.mjs 的 selectRetainedRequests 实算，字节数为 JSON UTF-8 字节。",
+  "traffic": {
+    "requests": 120000,
+    "endpoints": 12,
+    "endpointKeys": [
+      "POST /api/orders",
+      "POST /api/payments/charge",
+      "POST /api/cart/checkout",
+      "GET /api/inventory/check",
+      "GET /api/products/:id",
+      "GET /api/search",
+      "GET /api/users/profile",
+      "POST /api/coupons/redeem",
+      "POST /api/webhooks/notify",
+      "GET /api/orders/:id",
+      "POST /api/feedback",
+      "GET /api/health"
+    ],
+    "incidentWindow": {
+      "localTime": "20:00-21:00",
+      "minuteOfDay": [
+        1200,
+        1260
+      ],
+      "affectedEndpoints": [
+        "POST /api/orders",
+        "POST /api/payments/charge",
+        "POST /api/cart/checkout",
+        "GET /api/inventory/check"
+      ]
+    },
+    "incidentRequests": 2551,
+    "incidentSlowOverThreshold": 2400,
+    "signatureCandidates": 2551
+  },
+  "conclusion1_slowThreshold": {
+    "valueMs": 1000,
+    "rule": "基线（不含故障窗口）耗时 P99.9 向上取 100ms 整格，并对齐 1s 接口 SLO 感知线",
+    "healthyPercentilesMs": {
+      "p50": 115.8,
+      "p95": 349,
+      "p99": 529.9,
+      "p999": 809.3
+    },
+    "healthyOverThresholdRatePct": 0.03,
+    "derivedNiceThresholdMs": 900,
+    "deviationFromDerivedPct": 11.11,
+    "within20Pct": true
+  },
+  "conclusion2_slowCapPerEndpoint": {
+    "value": 200,
+    "rule": "单次故障排查需要覆盖约 10 个参数/版本分层、每层至少 10 条慢轨迹确认共同下游签名与分布，再留 2 倍余量 -> 200",
+    "sensitivity": [
+      {
+        "cap": 50,
+        "slowCandidates": 2437,
+        "slowKept": 217,
+        "retained": 1409,
+        "projectedDailyGb": 37.73,
+        "rootCauseTracesKept": 199,
+        "perAffectedEndpointSlowKept": [
+          50,
+          50,
+          50,
+          50
+        ]
+      },
+      {
+        "cap": 100,
+        "slowCandidates": 2437,
+        "slowKept": 417,
+        "retained": 1608,
+        "projectedDailyGb": 43.35,
+        "rootCauseTracesKept": 398,
+        "perAffectedEndpointSlowKept": [
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "cap": 200,
+        "slowCandidates": 2437,
+        "slowKept": 817,
+        "retained": 2005,
+        "projectedDailyGb": 54.58,
+        "rootCauseTracesKept": 798,
+        "perAffectedEndpointSlowKept": [
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      {
+        "cap": 500,
+        "slowCandidates": 2437,
+        "slowKept": 1835,
+        "retained": 3012,
+        "projectedDailyGb": 83.29,
+        "rootCauseTracesKept": 1814,
+        "perAffectedEndpointSlowKept": [
+          500,
+          500,
+          489,
+          329
+        ]
+      },
+      {
+        "cap": 1000,
+        "slowCandidates": 2437,
+        "slowKept": 2437,
+        "retained": 3610,
+        "projectedDailyGb": 101.47,
+        "rootCauseTracesKept": 2400,
+        "perAffectedEndpointSlowKept": [
+          967,
+          635,
+          489,
+          329
+        ]
+      },
+      {
+        "cap": "Infinity",
+        "slowCandidates": 2437,
+        "slowKept": 2437,
+        "retained": 3610,
+        "projectedDailyGb": 101.47,
+        "rootCauseTracesKept": 2400,
+        "perAffectedEndpointSlowKept": [
+          967,
+          635,
+          489,
+          329
+        ]
+      }
+    ]
+  },
+  "conclusion3_fieldWhitelist": {
+    "fields": [
+      "requestId",
+      "traceId",
+      "orderId",
+      "cartId",
+      "productId",
+      "skuId",
+      "couponId",
+      "addressId",
+      "keyword",
+      "query",
+      "page",
+      "pageSize",
+      "quantity",
+      "amount",
+      "currency",
+      "channel",
+      "client",
+      "appVersion",
+      "region"
+    ],
+    "count": 19,
+    "excludedPrivacyOrBulkFields": [
+      "password",
+      "token",
+      "phone",
+      "email",
+      "realName",
+      "idCardNo",
+      "bankCardNo",
+      "smsCode",
+      "addressDetail",
+      "remark/content 自由文本",
+      "payload/signature 大报文"
+    ],
+    "piiKeysInStoredRecords": 0
+  },
+  "determinism": {
+    "run1Kept": 2005,
+    "run2Kept": 2005,
+    "identicalOrderedIds": true,
+    "shuffledKept": 2005,
+    "shuffleSetEqual": true
+  },
+  "storageCost": {
+    "anchorOldDailyGb": 200,
+    "replayBytes": {
+      "oldDiceFull": 2163351,
+      "layeredWhitelist": 590349,
+      "layeredNoCap": 1097557,
+      "fullAll": 223000629
+    },
+    "rows": {
+      "oldDiceFull": {
+        "replayBytes": 2163351,
+        "dailyGb": 200,
+        "ttlDays": 90,
+        "horizonGb": 18000
+      },
+      "fullShort": {
+        "replayBytes": 223000629,
+        "dailyGb": 20616.22,
+        "ttlDays": 3,
+        "horizonGb": 61848.66
+      },
+      "sampleLong": {
+        "replayBytes": 2163351,
+        "dailyGb": 200,
+        "ttlDays": 90,
+        "horizonGb": 18000
+      },
+      "layeredWhitelist": {
+        "replayBytes": 590349,
+        "dailyGb": 54.58,
+        "ttlDays": 30,
+        "horizonGb": 1637.4
+      },
+      "layeredNoCap": {
+        "replayBytes": 1097557,
+        "dailyGb": 101.47,
+        "ttlDays": 30,
+        "horizonGb": 3044.1
+      }
+    },
+    "calibrationNote": "回放为固定形状的代表性一天；以旧 1% 骰子+全量体策略在回放中的字节数对齐题面观测的 200GB/日，得到比例换算系数，各策略日成本同系数折算。"
+  },
+  "alternativesComparison": {
+    "capability": {
+      "fullShort": {
+        "investigationRecall": 1,
+        "rootCauseSignatureRecall": 1,
+        "lookbackDays": 3,
+        "piiBodyKeysStored": 318647,
+        "capabilityScore": 73
+      },
+      "sampleLong": {
+        "investigationRecall": 0.0098,
+        "rootCauseSignatureRecall": 0.009000000000000001,
+        "lookbackDays": 90,
+        "piiBodyKeysStored": 3278,
+        "capabilityScore": 30.69
+      },
+      "layeredWhitelist": {
+        "investigationRecall": 1,
+        "rootCauseSignatureRecall": 0.3195,
+        "lookbackDays": 30,
+        "piiBodyKeysStored": 0,
+        "capabilityScore": 100
+      }
+    },
+    "rootCausePatternCoverage": {
+      "fullShort": {
+        "perAffectedEndpointSignatureTraces": {
+          "POST /api/orders": 1021,
+          "POST /api/payments/charge": 628,
+          "POST /api/cart/checkout": 522,
+          "GET /api/inventory/check": 380
+        },
+        "minPerEndpointRequired": 20,
+        "confirmedEndpoints": 4,
+        "totalAffectedEndpoints": 4,
+        "patternConfirmed": true
+      },
+      "sampleLong": {
+        "perAffectedEndpointSignatureTraces": {
+          "POST /api/orders": 12,
+          "POST /api/payments/charge": 3,
+          "POST /api/cart/checkout": 7,
+          "GET /api/inventory/check": 1
+        },
+        "minPerEndpointRequired": 20,
+        "confirmedEndpoints": 0,
+        "totalAffectedEndpoints": 4,
+        "patternConfirmed": false
+      },
+      "layeredWhitelist": {
+        "perAffectedEndpointSignatureTraces": {
+          "POST /api/orders": 210,
+          "POST /api/payments/charge": 201,
+          "POST /api/cart/checkout": 203,
+          "GET /api/inventory/check": 201
+        },
+        "minPerEndpointRequired": 20,
+        "confirmedEndpoints": 4,
+        "totalAffectedEndpoints": 4,
+        "patternConfirmed": true
+      }
+    },
+    "rankingByCapability": [
+      "layeredWhitelist",
+      "fullShort",
+      "sampleLong"
+    ],
+    "rankingByDailyCostLowerBetter": [
+      "layeredWhitelist",
+      "sampleLong",
+      "fullShort"
+    ],
+    "decision": "两种对照中，全量短周期排查能力最全但日成本约 20TB（现状 100 倍）不可持续；采样长周期成本可接受、回溯 90 天，但对故障慢样本的召回只有约 1%（正是线上事故的根因）。落地分层策略 C：慢请求按阈值全量进入候选、每接口 Top200 封顶留最慢、1% 稳定骰子补足常规样本、body 白名单裁剪、保留 30 天，两项指标同时占优。"
+  },
+  "assertions": [
+    {
+      "name": "两次重放保留条数相同",
+      "pass": true,
+      "detail": {
+        "run1": 2005,
+        "run2": 2005
+      }
+    },
+    {
+      "name": "两次重放保留 id 序列完全一致",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "乱序重放保留集合一致",
+      "pass": true,
+      "detail": {
+        "ordered": 2005,
+        "shuffled": 2005
+      }
+    },
+    {
+      "name": "白名单不含任何隐私字段",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "裁剪后记录 body 键全部在白名单内",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "阈值结论与基线 P99.9 推导值偏差 <=20%",
+      "pass": true,
+      "detail": {
+        "chosen": 1000,
+        "derived": 900,
+        "deviationPct": 11.11
+      }
+    },
+    {
+      "name": "上限结论取 200（10 分层 × 每层 10 样本 × 2 余量）",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "cap=200 时四个受影响接口每接口至少留 100 条根因慢轨迹",
+      "pass": true,
+      "detail": {
+        "cap": 200,
+        "slowCandidates": 2437,
+        "slowKept": 817,
+        "retained": 2005,
+        "projectedDailyGb": 54.58,
+        "rootCauseTracesKept": 798,
+        "perAffectedEndpointSlowKept": [
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "name": "cap 生效：200 上限下慢保留数 < 不限上限",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "新策略日存储相对 200GB 锚点下降至少七成",
+      "pass": true,
+      "detail": {
+        "dailyGb": 54.58,
+        "reductionPct": 72.7
+      }
+    },
+    {
+      "name": "全量短周期日成本约为现状 100 倍（1/采样率）",
+      "pass": true,
+      "detail": 20616.22
+    },
+    {
+      "name": "分层策略在每个受影响接口都确认根因签名（每接口>=20 条）",
+      "pass": true,
+      "detail": {
+        "perAffectedEndpointSignatureTraces": {
+          "POST /api/orders": 210,
+          "POST /api/payments/charge": 201,
+          "POST /api/cart/checkout": 203,
+          "GET /api/inventory/check": 201
+        },
+        "minPerEndpointRequired": 20,
+        "confirmedEndpoints": 4,
+        "totalAffectedEndpoints": 4,
+        "patternConfirmed": true
+      }
+    },
+    {
+      "name": "纯 1% 采样对照无法在每个受影响接口凑齐 20 条根因轨迹",
+      "pass": true,
+      "detail": {
+        "perAffectedEndpointSignatureTraces": {
+          "POST /api/orders": 12,
+          "POST /api/payments/charge": 3,
+          "POST /api/cart/checkout": 7,
+          "GET /api/inventory/check": 1
+        },
+        "minPerEndpointRequired": 20,
+        "confirmedEndpoints": 0,
+        "totalAffectedEndpoints": 4,
+        "patternConfirmed": false
+      }
+    }
+  ],
+  "assertionsPassed": true,
+  "reproduce": "node tracing/verify.mjs"
+}
