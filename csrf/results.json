@@ -1,0 +1,712 @@
+{
+  "generatedAt": "2026-12-05T19:53:17.689Z",
+  "scenario": "mini-serve-lab csrf：来源分流 / 精确白名单 / 缺失来源佐证 / 令牌方案选型",
+  "node": "v18.19.1",
+  "constants": {
+    "host": "shop.example.com",
+    "callbackPath": "/pay/callback/notify",
+    "incidentPrefix": "/pay/callback",
+    "fixedNow": 1796400000000
+  },
+  "streamSize": 25,
+  "expectedAllowCount": 12,
+  "actualAllowCount": 12,
+  "replay": {
+    "pureRuns": 3,
+    "pureIdentical": true,
+    "httpRounds": 2,
+    "httpIdentical": true,
+    "httpMatchesPure": true
+  },
+  "uaInvariant": true,
+  "toleranceChecks": [
+    {
+      "name": "c1_routeConformancePct",
+      "actual": 100,
+      "reference": 100,
+      "relError": 0,
+      "within20pct": true
+    },
+    {
+      "name": "c2_fixedExactPrecisionPct",
+      "actual": 100,
+      "reference": 100,
+      "relError": 0,
+      "within20pct": true
+    },
+    {
+      "name": "c2_fixedExactRecallPct",
+      "actual": 100,
+      "reference": 100,
+      "relError": 0,
+      "within20pct": true
+    },
+    {
+      "name": "c3_missingOriginCorrectPct",
+      "actual": 100,
+      "reference": 100,
+      "relError": 0,
+      "within20pct": true
+    }
+  ],
+  "conclusions": {
+    "c1_routingBasis": {
+      "basisCode": 1,
+      "basisKey": "initiator-source-type",
+      "rule": "防护方式由请求发起方决定：精确回调路径+签名 / 站内来源+令牌 / 无 Origin 看佐证",
+      "routeConformancePct": 100,
+      "routedCorrect": 25,
+      "streamSize": 25,
+      "channelCounts": {
+        "read": 3,
+        "synchronizer-token": 7,
+        "token": 8,
+        "none": 2,
+        "signature": 5
+      },
+      "decisionCodeCounts": {
+        "ALLOW_READ": 3,
+        "ALLOW_TOKEN_SAME_ORIGIN": 4,
+        "DENY_TOKEN_MISSING": 3,
+        "DENY_TOKEN_MISMATCH": 1,
+        "DENY_CROSS_ORIGIN_NO_TOKEN": 3,
+        "DENY_NO_ORIGIN_NO_EVIDENCE": 2,
+        "ALLOW_SIGNATURE": 2,
+        "DENY_TIMESTAMP_STALE": 1,
+        "DENY_SIGNATURE_MISSING": 1,
+        "DENY_SIGNATURE_MISMATCH": 1,
+        "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE": 3,
+        "DENY_NO_ORIGIN_TOKEN_INVALID": 1
+      }
+    },
+    "c2_whitelistPrecision": {
+      "headline": {
+        "metric": "fixedExactPrecisionPct",
+        "value": 100,
+        "reference": 100
+      },
+      "fixedExact": {
+        "matcher": "exact-full-path",
+        "config": [
+          "/pay/callback/notify"
+        ],
+        "precisionPct": 100,
+        "recallPct": 100,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "falseAllowedPaths": []
+      },
+      "incidentLegacyPrefix": {
+        "matcher": "legacy-slash-prefix",
+        "config": [
+          "/pay/callback"
+        ],
+        "precisionPct": 33.3,
+        "recallPct": 100,
+        "tp": 1,
+        "fp": 2,
+        "falseAllowedPaths": [
+          "/pay/callback",
+          "/pay/callback/internal/refund"
+        ]
+      },
+      "naiveStartsWith": {
+        "matcher": "naive-startsWith",
+        "precisionPct": 25,
+        "falseAllowedPaths": [
+          "/pay/callback",
+          "/pay/callback/internal/refund",
+          "/pay/callback-admin/rotate-key"
+        ]
+      },
+      "sharedPrefixPair": [
+        {
+          "path": "/pay/callback/notify",
+          "isTrustedCallback": true,
+          "exact": true,
+          "legacyPrefix": true
+        },
+        {
+          "path": "/pay/callback/internal/refund",
+          "isTrustedCallback": false,
+          "exact": false,
+          "legacyPrefix": true
+        }
+      ],
+      "pathAudit": [
+        {
+          "path": "/pay/callback/notify",
+          "isTrustedCallback": true,
+          "note": "支付回调完整路径（修复后白名单条目）"
+        },
+        {
+          "path": "/pay/callback",
+          "isTrustedCallback": false,
+          "note": "事故期被当成白名单条目的共享前缀本身"
+        },
+        {
+          "path": "/pay/callback/internal/refund",
+          "isTrustedCallback": false,
+          "note": "与回调共享前缀的内部退款接口"
+        },
+        {
+          "path": "/pay/callback-admin/rotate-key",
+          "isTrustedCallback": false,
+          "note": "前缀形似的运维接口"
+        },
+        {
+          "path": "/pay/refund/notify",
+          "isTrustedCallback": false,
+          "note": "同支付域的其它路径"
+        }
+      ]
+    },
+    "c3_missingOriginDecision": {
+      "rule": "Origin 缺失不一刀切拒绝：有自定义头佐证则进令牌校验，无佐证 fail-closed",
+      "total": 6,
+      "correct": 6,
+      "correctPct": 100,
+      "rescuedWithCustomHeader": 3,
+      "denied": 3,
+      "falseRescues": 0,
+      "falseBlocks": 0,
+      "cases": [
+        {
+          "id": "A03",
+          "label": "无 Origin 无自定义头的裸伪造，UA 伪装浏览器",
+          "evidenceHeader": null,
+          "expectedAllow": false,
+          "gotAllow": false,
+          "code": "DENY_NO_ORIGIN_NO_EVIDENCE",
+          "ok": true
+        },
+        {
+          "id": "L01",
+          "label": "老 POS 客户端：无 Origin，带 X-Requested-With 和令牌",
+          "evidenceHeader": "x-requested-with",
+          "expectedAllow": true,
+          "gotAllow": true,
+          "code": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE",
+          "ok": true
+        },
+        {
+          "id": "L02",
+          "label": "老移动客户端：无 Origin，仅自定义头 X-CSRF-Token",
+          "evidenceHeader": "x-csrf-token",
+          "expectedAllow": true,
+          "gotAllow": true,
+          "code": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE",
+          "ok": true
+        },
+        {
+          "id": "L03",
+          "label": "老客户端：非令牌自定义头 X-Client-Id 佐证，令牌在表单字段",
+          "evidenceHeader": "x-client-id",
+          "expectedAllow": true,
+          "gotAllow": true,
+          "code": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE",
+          "ok": true
+        },
+        {
+          "id": "L04",
+          "label": "老客户端有佐证头但令牌错误",
+          "evidenceHeader": "x-requested-with",
+          "expectedAllow": false,
+          "gotAllow": false,
+          "code": "DENY_NO_ORIGIN_TOKEN_INVALID",
+          "ok": true
+        },
+        {
+          "id": "L05",
+          "label": "无 Origin 无任何自定义头的裸请求",
+          "evidenceHeader": null,
+          "expectedAllow": false,
+          "gotAllow": false,
+          "code": "DENY_NO_ORIGIN_NO_EVIDENCE",
+          "ok": true
+        }
+      ]
+    },
+    "schemeComparison": {
+      "axes": [
+        "securityScore(高者优)",
+        "serverStorageBytes(低者优)"
+      ],
+      "chosen": "synchronizer-token",
+      "ranking": [
+        "synchronizer-token",
+        "double-submit"
+      ],
+      "storageNote": "按 10000 个活跃会话、每令牌 64 字符计，同步令牌服务端存储 640000 字节；双提交为 0（令牌在客户端 cookie 里）。",
+      "attackMatrix": [
+        {
+          "id": "ATK1",
+          "name": "跨站伪造表单不带令牌",
+          "syncBlocked": true,
+          "dsBlocked": true
+        },
+        {
+          "id": "ATK2",
+          "name": "跨站伪造带猜测令牌",
+          "syncBlocked": true,
+          "dsBlocked": true
+        },
+        {
+          "id": "ATK3",
+          "name": "cookie 注入：攻击者把 cookie 令牌设为已知值并在头里回显同值",
+          "syncBlocked": true,
+          "dsBlocked": false
+        },
+        {
+          "id": "ATK4",
+          "name": "令牌轮换后重放旧令牌（双提交无服务端状态，旧对仍相等）",
+          "syncBlocked": true,
+          "dsBlocked": false
+        }
+      ],
+      "attackBlocks": {
+        "synchronizer": 4,
+        "double-submit": 2
+      },
+      "schemes": [
+        {
+          "key": "synchronizer-token",
+          "label": "同步令牌：服务端会话存令牌，表单/头回传",
+          "securityScore": 100,
+          "securityChecks": {
+            "256位随机熵": 20,
+            "常量时间比较": 10,
+            "服务端保存密钥态": 30,
+            "令牌绑定服务端会话": 15,
+            "不受cookie注入子域覆盖影响": 25
+          },
+          "serverStorageBytes": 640000,
+          "attackBlocked": 4,
+          "attackTotal": 4
+        },
+        {
+          "key": "double-submit",
+          "label": "双重提交：cookie 令牌与请求头令牌相等即可",
+          "securityScore": 30,
+          "securityChecks": {
+            "256位随机熵": 20,
+            "常量时间比较": 10,
+            "服务端保存密钥态": 0,
+            "令牌绑定服务端会话": 0,
+            "不受cookie注入子域覆盖影响": 0
+          },
+          "serverStorageBytes": 0,
+          "attackBlocked": 2,
+          "attackTotal": 4
+        }
+      ]
+    }
+  },
+  "perCase": [
+    {
+      "id": "R01",
+      "group": "read",
+      "label": "GET 商品列表",
+      "expected": "ALLOW_READ",
+      "got": "ALLOW_READ",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "R02",
+      "group": "read",
+      "label": "HEAD 健康检查",
+      "expected": "ALLOW_READ",
+      "got": "ALLOW_READ",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "R03",
+      "group": "read",
+      "label": "OPTIONS 预检",
+      "expected": "ALLOW_READ",
+      "got": "ALLOW_READ",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "F01",
+      "group": "same-site-form",
+      "label": "同源下单 AJAX 带 X-CSRF-Token",
+      "expected": "ALLOW_TOKEN_SAME_ORIGIN",
+      "got": "ALLOW_TOKEN_SAME_ORIGIN",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "F02",
+      "group": "same-site-form",
+      "label": "同源表单隐藏域 _csrf（经框架提取为 token）",
+      "expected": "ALLOW_TOKEN_SAME_ORIGIN",
+      "got": "ALLOW_TOKEN_SAME_ORIGIN",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "F03",
+      "group": "same-site-form",
+      "label": "同源改资料但没带令牌",
+      "expected": "DENY_TOKEN_MISSING",
+      "got": "DENY_TOKEN_MISSING",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "F04",
+      "group": "same-site-form",
+      "label": "同源请求带错令牌",
+      "expected": "DENY_TOKEN_MISMATCH",
+      "got": "DENY_TOKEN_MISMATCH",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "F05",
+      "group": "same-site-form",
+      "label": "同源 PUT 带令牌",
+      "expected": "ALLOW_TOKEN_SAME_ORIGIN",
+      "got": "ALLOW_TOKEN_SAME_ORIGIN",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "F06",
+      "group": "same-site-form",
+      "label": "同源 DELETE 带令牌",
+      "expected": "ALLOW_TOKEN_SAME_ORIGIN",
+      "got": "ALLOW_TOKEN_SAME_ORIGIN",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "A01",
+      "group": "cross-site-attack",
+      "label": "evil.example 跨站伪造下单，UA 伪装 Chrome",
+      "expected": "DENY_CROSS_ORIGIN_NO_TOKEN",
+      "got": "DENY_CROSS_ORIGIN_NO_TOKEN",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "A02",
+      "group": "cross-site-attack",
+      "label": "跨站伪造带猜测令牌",
+      "expected": "DENY_CROSS_ORIGIN_NO_TOKEN",
+      "got": "DENY_CROSS_ORIGIN_NO_TOKEN",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "A03",
+      "group": "cross-site-attack",
+      "label": "无 Origin 无自定义头的裸伪造，UA 伪装浏览器",
+      "expected": "DENY_NO_ORIGIN_NO_EVIDENCE",
+      "got": "DENY_NO_ORIGIN_NO_EVIDENCE",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "A04",
+      "group": "cross-site-attack",
+      "label": "后缀伪造来源 shop.example.com.evil.com",
+      "expected": "DENY_CROSS_ORIGIN_NO_TOKEN",
+      "got": "DENY_CROSS_ORIGIN_NO_TOKEN",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "C01",
+      "group": "payment-callback",
+      "label": "微信支付回调，签名时间戳齐全",
+      "expected": "ALLOW_SIGNATURE",
+      "got": "ALLOW_SIGNATURE",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "C02",
+      "group": "payment-callback",
+      "label": "回调时间戳超出时间窗（10 分钟前）",
+      "expected": "DENY_TIMESTAMP_STALE",
+      "got": "DENY_TIMESTAMP_STALE",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "C03",
+      "group": "payment-callback",
+      "label": "回调缺签名头（只有时间戳）",
+      "expected": "DENY_SIGNATURE_MISSING",
+      "got": "DENY_SIGNATURE_MISSING",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "C04",
+      "group": "payment-callback",
+      "label": "回调体被篡改后签名对不上",
+      "expected": "DENY_SIGNATURE_MISMATCH",
+      "got": "DENY_SIGNATURE_MISMATCH",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "C05",
+      "group": "payment-callback",
+      "label": "回调自带支付网关 Origin，仍走签名通道",
+      "expected": "ALLOW_SIGNATURE",
+      "got": "ALLOW_SIGNATURE",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "I01",
+      "group": "shared-prefix-internal",
+      "label": "内部退款接口 /pay/callback/internal/refund 与回调共享前缀",
+      "expected": "DENY_TOKEN_MISSING",
+      "got": "DENY_TOKEN_MISSING",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "I02",
+      "group": "shared-prefix-internal",
+      "label": "前缀形似的运维接口 /pay/callback-admin/rotate-key",
+      "expected": "DENY_TOKEN_MISSING",
+      "got": "DENY_TOKEN_MISSING",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "L01",
+      "group": "legacy-no-origin",
+      "label": "老 POS 客户端：无 Origin，带 X-Requested-With 和令牌",
+      "expected": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE",
+      "got": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "L02",
+      "group": "legacy-no-origin",
+      "label": "老移动客户端：无 Origin，仅自定义头 X-CSRF-Token",
+      "expected": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE",
+      "got": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "L03",
+      "group": "legacy-no-origin",
+      "label": "老客户端：非令牌自定义头 X-Client-Id 佐证，令牌在表单字段",
+      "expected": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE",
+      "got": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE",
+      "expectedAllow": true,
+      "gotAllow": true,
+      "ok": true
+    },
+    {
+      "id": "L04",
+      "group": "legacy-no-origin",
+      "label": "老客户端有佐证头但令牌错误",
+      "expected": "DENY_NO_ORIGIN_TOKEN_INVALID",
+      "got": "DENY_NO_ORIGIN_TOKEN_INVALID",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    },
+    {
+      "id": "L05",
+      "group": "legacy-no-origin",
+      "label": "无 Origin 无任何自定义头的裸请求",
+      "expected": "DENY_NO_ORIGIN_NO_EVIDENCE",
+      "got": "DENY_NO_ORIGIN_NO_EVIDENCE",
+      "expectedAllow": false,
+      "gotAllow": false,
+      "ok": true
+    }
+  ],
+  "httpRound1": [
+    {
+      "id": "R01",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_READ"
+    },
+    {
+      "id": "R02",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_READ"
+    },
+    {
+      "id": "R03",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_READ"
+    },
+    {
+      "id": "F01",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_TOKEN_SAME_ORIGIN"
+    },
+    {
+      "id": "F02",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_TOKEN_SAME_ORIGIN"
+    },
+    {
+      "id": "F03",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_TOKEN_MISSING"
+    },
+    {
+      "id": "F04",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_TOKEN_MISMATCH"
+    },
+    {
+      "id": "F05",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_TOKEN_SAME_ORIGIN"
+    },
+    {
+      "id": "F06",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_TOKEN_SAME_ORIGIN"
+    },
+    {
+      "id": "A01",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_CROSS_ORIGIN_NO_TOKEN"
+    },
+    {
+      "id": "A02",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_CROSS_ORIGIN_NO_TOKEN"
+    },
+    {
+      "id": "A03",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_NO_ORIGIN_NO_EVIDENCE"
+    },
+    {
+      "id": "A04",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_CROSS_ORIGIN_NO_TOKEN"
+    },
+    {
+      "id": "C01",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_SIGNATURE"
+    },
+    {
+      "id": "C02",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_TIMESTAMP_STALE"
+    },
+    {
+      "id": "C03",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_SIGNATURE_MISSING"
+    },
+    {
+      "id": "C04",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_SIGNATURE_MISMATCH"
+    },
+    {
+      "id": "C05",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_SIGNATURE"
+    },
+    {
+      "id": "I01",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_TOKEN_MISSING"
+    },
+    {
+      "id": "I02",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_TOKEN_MISSING"
+    },
+    {
+      "id": "L01",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE"
+    },
+    {
+      "id": "L02",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE"
+    },
+    {
+      "id": "L03",
+      "status": 200,
+      "allow": true,
+      "code": "ALLOW_TOKEN_NO_ORIGIN_EVIDENCE"
+    },
+    {
+      "id": "L04",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_NO_ORIGIN_TOKEN_INVALID"
+    },
+    {
+      "id": "L05",
+      "status": 403,
+      "allow": false,
+      "code": "DENY_NO_ORIGIN_NO_EVIDENCE"
+    }
+  ],
+  "failures": [],
+  "ok": true
+}
