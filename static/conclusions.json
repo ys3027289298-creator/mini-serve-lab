@@ -1,0 +1,418 @@
+{
+  "task": "mini-serve-lab · static 发版缓存事故三结论：缓存头策略 / 指纹粒度 / 发布顺序",
+  "uid": "reczz28hw11iBrCo",
+  "taskLibraryUid": 70063,
+  "generatedBy": "static/verify.mjs",
+  "node": "v18.19.1",
+  "platform": "linux",
+  "arch": "x64",
+  "seed": 70063,
+  "canonicalWorkload": {
+    "assetCount": 8,
+    "jsCount": 5,
+    "cssCount": 3,
+    "changedPaths": [
+      "assets/cache.js",
+      "assets/app.js",
+      "assets/styles.css"
+    ],
+    "unchangedFingerprintUrls": [
+      "assets/runtime.84aa308b.js",
+      "assets/vendor.f7f5ff4f.js",
+      "assets/router.566f6672.js",
+      "assets/theme.10cd034b.css",
+      "assets/print.7fbfaa9c.css"
+    ]
+  },
+  "threeNumbers": {
+    "cacheHeaderStrategy": {
+      "value": 31536000,
+      "unit": "second",
+      "toleranceBand": 0.2,
+      "withinTwentyPercent": true,
+      "companionValue": 0,
+      "companionUnit": "second",
+      "rule": "maxAgeSeconds = hasContentFingerprint(filename) || manifest.hashed ? 31536000 : 0",
+      "formulaInWords": "有效期由地址是否含内容指纹决定：指纹地址随内容变，长缓存一年并加 immutable；入口地址不变，max-age=0 + must-revalidate，靠 ETag 协商拿 304"
+    },
+    "fingerprintGranularity": {
+      "value": 8,
+      "unit": "hex-chars",
+      "bits": 32,
+      "toleranceBand": 0.2,
+      "withinTwentyPercent": true,
+      "derivedFromModel": 8,
+      "chosenApproach": "filename-fingerprint",
+      "ranking": [
+        {
+          "id": "filename-fingerprint",
+          "weightedScore": 0.7
+        },
+        {
+          "id": "query-version",
+          "weightedScore": 0.6
+        }
+      ]
+    },
+    "releaseOrder": {
+      "value": 9,
+      "unit": "step-position",
+      "toleranceBand": 0.2,
+      "withinTwentyPercent": true,
+      "totalSteps": 9,
+      "assetsBeforeEntry": 8,
+      "rule": "publishOrder = [...fingerprintedAssets(sorted by plan), entryHtml LAST]；入口步序号必须等于总步数",
+      "replayTwiceIdentical": true,
+      "fuzzSequences": 200,
+      "fuzzTwiceIdentical": true,
+      "httpSnapshotsIdentical": true
+    }
+  },
+  "conclusions": [
+    {
+      "id": "cache-header-strategy",
+      "rule": "maxAgeSeconds = hasContentFingerprint(filename) || manifest.hashed ? 31536000 : 0",
+      "formulaInWords": "有效期由地址是否含内容指纹决定：指纹地址随内容变，长缓存一年并加 immutable；入口地址不变，max-age=0 + must-revalidate，靠 ETag 协商拿 304",
+      "headlineNumber": {
+        "value": 31536000,
+        "unit": "second",
+        "meaning": "带指纹资源的长缓存时长（365 天）"
+      },
+      "entryNumber": {
+        "value": 0,
+        "unit": "second",
+        "meaning": "入口/无指纹资源的新鲜期，每次协商"
+      },
+      "headers": {
+        "fingerprinted": "public, max-age=31536000, immutable",
+        "entry": "public, max-age=0, must-revalidate",
+        "incidentBlanketLongOnEntry": "public, max-age=31536000, immutable"
+      },
+      "worstCaseStaleLagSeconds": {
+        "beforeFix": 31536000,
+        "afterFix": 0
+      },
+      "timelineAtOneDayAfterRelease": {
+        "visitAgeSeconds": 86400,
+        "oldPolicyEntryFresh": true,
+        "fixedPolicyRevalidates": true
+      },
+      "relativeError": 0,
+      "withinTwentyPercent": true
+    },
+    {
+      "id": "fingerprint-granularity",
+      "granularity": "per-file-content-sha256-prefix",
+      "headlineNumber": {
+        "value": 8,
+        "unit": "hex-chars",
+        "bits": 32,
+        "meaning": "每个文件一份内容哈希前缀，插在扩展名前：app.js -> app.<8hex>.js"
+      },
+      "formula": "L = ceil(log16(N(N-1)/(2ε)))；N=8、ε=1e-8 时 L=8",
+      "derivedHexLength": 8,
+      "collisionProbabilityCanonical": 6.51925802230835e-9,
+      "granularityCurve": [
+        {
+          "hexChars": 6,
+          "bits": 24,
+          "collisionProbabilityAtN8": 0.0000016689286610471754
+        },
+        {
+          "hexChars": 8,
+          "bits": 32,
+          "collisionProbabilityAtN8": 6.51925802230835e-9
+        },
+        {
+          "hexChars": 10,
+          "bits": 40,
+          "collisionProbabilityAtN8": 2.546585164964199e-11
+        },
+        {
+          "hexChars": 12,
+          "bits": 48,
+          "collisionProbabilityAtN8": 9.947598300641403e-14
+        },
+        {
+          "hexChars": 16,
+          "bits": 64,
+          "collisionProbabilityAtN8": 0
+        }
+      ],
+      "scaleCurveAtDefaultLength": [
+        {
+          "assetCount": 8,
+          "collisionProbability": 6.51925802230835e-9
+        },
+        {
+          "assetCount": 40,
+          "collisionProbability": 1.8160788550769524e-7
+        },
+        {
+          "assetCount": 100,
+          "collisionProbability": 0.0000011525110219512413
+        },
+        {
+          "assetCount": 200,
+          "collisionProbability": 0.000004633319074853759
+        },
+        {
+          "assetCount": 1000,
+          "collisionProbability": 0.00011629214404940136
+        }
+      ],
+      "assetFingerprints": [
+        {
+          "logicalPath": "assets/runtime.js",
+          "url": "assets/runtime.84aa308b.js",
+          "fingerprint": "84aa308b",
+          "bytes": 30,
+          "changedInR2": false
+        },
+        {
+          "logicalPath": "assets/vendor.js",
+          "url": "assets/vendor.f7f5ff4f.js",
+          "fingerprint": "f7f5ff4f",
+          "bytes": 32,
+          "changedInR2": false
+        },
+        {
+          "logicalPath": "assets/router.js",
+          "url": "assets/router.566f6672.js",
+          "fingerprint": "566f6672",
+          "bytes": 46,
+          "changedInR2": false
+        },
+        {
+          "logicalPath": "assets/cache.js",
+          "url": "assets/cache.c6cd58bb.js",
+          "fingerprint": "c6cd58bb",
+          "bytes": 62,
+          "changedInR2": true
+        },
+        {
+          "logicalPath": "assets/app.js",
+          "url": "assets/app.daba9429.js",
+          "fingerprint": "daba9429",
+          "bytes": 41,
+          "changedInR2": true
+        },
+        {
+          "logicalPath": "assets/styles.css",
+          "url": "assets/styles.9c952874.css",
+          "fingerprint": "9c952874",
+          "bytes": 36,
+          "changedInR2": true
+        },
+        {
+          "logicalPath": "assets/theme.css",
+          "url": "assets/theme.10cd034b.css",
+          "fingerprint": "10cd034b",
+          "bytes": 33,
+          "changedInR2": false
+        },
+        {
+          "logicalPath": "assets/print.css",
+          "url": "assets/print.7fbfaa9c.css",
+          "fingerprint": "7fbfaa9c",
+          "bytes": 31,
+          "changedInR2": false
+        }
+      ],
+      "approachComparison": {
+        "weights": {
+          "cost": 0.4,
+          "compatibility": 0.6
+        },
+        "ranking": [
+          {
+            "id": "filename-fingerprint",
+            "label": "全量文件名带内容指纹",
+            "buildChangeEffort": 4,
+            "proxyCompatibility": 5,
+            "costGoodness": 0.25,
+            "compatGoodness": 1,
+            "weightedScore": 0.7,
+            "cacheKeyRequirementMet": true,
+            "note": "构建产出内容哈希并改写入口引用；缓存键就是路径，所有代理/CDN/浏览器都按路径区分，可安全长缓存与 immutable。"
+          },
+          {
+            "id": "query-version",
+            "label": "查询串加版本号",
+            "buildChangeEffort": 2,
+            "proxyCompatibility": 3,
+            "costGoodness": 0.75,
+            "compatGoodness": 0.5,
+            "weightedScore": 0.6,
+            "cacheKeyRequirementMet": false,
+            "note": "给 URL 拼 ?v= 即可，改造小；但部分代理规范化或忽略查询串、或不缓存带参 URL，版本号在这些中间层会失效。"
+          }
+        ],
+        "chosen": "filename-fingerprint",
+        "costOnlyChoice": "query-version",
+        "compatibilityOnlyChoice": "filename-fingerprint",
+        "decisionReason": "加权得分最高，且唯一满足「缓存键按地址区分」的硬要求；查询串方案改造成本低，但在忽略查询串的代理上会让版本号失效。"
+      },
+      "relativeError": 0,
+      "withinTwentyPercent": true
+    },
+    {
+      "id": "release-order",
+      "rule": "publishOrder = [...fingerprintedAssets(sorted by plan), entryHtml LAST]；入口步序号必须等于总步数",
+      "headlineNumber": {
+        "value": 9,
+        "unit": "step-position",
+        "totalSteps": 9,
+        "assetsBeforeEntry": 8,
+        "meaning": "入口在 9 步发布计划的第 9 步（最后）"
+      },
+      "correctOrder": "assets-first-entry-last",
+      "buggyOrder": "entry-first",
+      "canonical": {
+        "plan": {
+          "totalSteps": 9,
+          "entrySeq": 9,
+          "assetCount": 8,
+          "entryIsLast": true
+        },
+        "safe": {
+          "identicalTwice": true,
+          "whiteScreenPoints": 0,
+          "beforeVersion": "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+          "finalVisibleVersion": "rf264f396-10cd034b+566f6672+7fbfaa9c+84aa308b+9c952874+c6cd58bb+daba9429+f7f5ff4f",
+          "versionSequence": [
+            "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+            "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+            "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+            "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+            "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+            "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+            "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+            "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+            "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+            "rf264f396-10cd034b+566f6672+7fbfaa9c+84aa308b+9c952874+c6cd58bb+daba9429+f7f5ff4f"
+          ]
+        },
+        "buggy": {
+          "entrySeq": 1,
+          "whiteScreenPointCount": 5,
+          "whiteScreenSteps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "firstMissingJsAfterEntry": [
+            "assets/cache.c6cd58bb.js",
+            "assets/app.daba9429.js"
+          ],
+          "finalVisibleVersion": "rf264f396-10cd034b+566f6672+7fbfaa9c+84aa308b+9c952874+c6cd58bb+daba9429+f7f5ff4f"
+        }
+      },
+      "fuzz": {
+        "sequences": 200,
+        "twiceIdentical": true,
+        "safeOrderWhiteScreenGroups": 0,
+        "buggyOrderNoWhiteGroups": 0,
+        "seed": 70063
+      },
+      "relativeError": 0,
+      "withinTwentyPercent": true
+    }
+  ],
+  "strategy": {
+    "weights": {
+      "cost": 0.4,
+      "compatibility": 0.6
+    },
+    "ranking": [
+      {
+        "id": "filename-fingerprint",
+        "label": "全量文件名带内容指纹",
+        "buildChangeEffort": 4,
+        "proxyCompatibility": 5,
+        "costGoodness": 0.25,
+        "compatGoodness": 1,
+        "weightedScore": 0.7,
+        "cacheKeyRequirementMet": true,
+        "note": "构建产出内容哈希并改写入口引用；缓存键就是路径，所有代理/CDN/浏览器都按路径区分，可安全长缓存与 immutable。"
+      },
+      {
+        "id": "query-version",
+        "label": "查询串加版本号",
+        "buildChangeEffort": 2,
+        "proxyCompatibility": 3,
+        "costGoodness": 0.75,
+        "compatGoodness": 0.5,
+        "weightedScore": 0.6,
+        "cacheKeyRequirementMet": false,
+        "note": "给 URL 拼 ?v= 即可，改造小；但部分代理规范化或忽略查询串、或不缓存带参 URL，版本号在这些中间层会失效。"
+      }
+    ],
+    "chosen": "filename-fingerprint",
+    "costOnlyChoice": "query-version",
+    "compatibilityOnlyChoice": "filename-fingerprint",
+    "decisionReason": "加权得分最高，且唯一满足「缓存键按地址区分」的硬要求；查询串方案改造成本低，但在忽略查询串的代理上会让版本号失效。"
+  },
+  "replay": {
+    "canonicalSafe": {
+      "identicalTwice": true,
+      "whiteScreenPoints": 0,
+      "beforeVersion": "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+      "finalVisibleVersion": "rf264f396-10cd034b+566f6672+7fbfaa9c+84aa308b+9c952874+c6cd58bb+daba9429+f7f5ff4f",
+      "versionSequence": [
+        "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+        "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+        "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+        "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+        "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+        "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+        "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+        "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+        "r9c81eef9-0cc894c3+10cd034b+3e040c60+566f6672+60452320+7fbfaa9c+84aa308b+f7f5ff4f",
+        "rf264f396-10cd034b+566f6672+7fbfaa9c+84aa308b+9c952874+c6cd58bb+daba9429+f7f5ff4f"
+      ]
+    },
+    "canonicalBuggy": {
+      "entrySeq": 1,
+      "whiteScreenPointCount": 5,
+      "whiteScreenSteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "firstMissingJsAfterEntry": [
+        "assets/cache.c6cd58bb.js",
+        "assets/app.daba9429.js"
+      ],
+      "finalVisibleVersion": "rf264f396-10cd034b+566f6672+7fbfaa9c+84aa308b+9c952874+c6cd58bb+daba9429+f7f5ff4f"
+    },
+    "fuzz": {
+      "sequences": 200,
+      "twiceIdentical": true,
+      "safeOrderWhiteScreenGroups": 0,
+      "buggyOrderNoWhiteGroups": 0,
+      "seed": 70063
+    },
+    "http": {
+      "rounds": 2,
+      "safeSnapshotsIdentical": true,
+      "safeAllResources200": true,
+      "entryHeader": "public, max-age=0, must-revalidate",
+      "fingerprintHeader": "public, max-age=31536000, immutable",
+      "conditionalRevalidationStatus": 304,
+      "buggyEntryStatus": 200,
+      "buggyNewScriptStatusAfterEntryFirst": 404,
+      "buggyMissingScript": "assets/cache.c6cd58bb.js",
+      "buggyUnchangedAssetStatus": 200
+    }
+  },
+  "checks": {
+    "total": 41,
+    "failed": 0,
+    "failures": []
+  }
+}
