@@ -1,0 +1,145 @@
+{
+  "script": "stale/verify.mjs",
+  "generatedAt": "2026-12-06T18:37:13.271Z",
+  "totalChecks": 12,
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "0. 复现旧缺陷：裸缓存值无年龄/状态标记，客户端会当成可购买",
+      "ok": true,
+      "detail": {
+        "legacyResponse": {
+          "price": 99
+        }
+      }
+    },
+    {
+      "name": "1. 频率分级：秒杀(3min) 禁止降级；活动(2h) 有界陈旧上限 1h",
+      "ok": true,
+      "detail": {
+        "flashTier": "flash",
+        "campaignTier": "hot",
+        "campaignMaxStaleSec": 3600
+      }
+    },
+    {
+      "name": "2. 降级响应显式带「有多旧」：ageMs/ageSeconds/asOf/cachedAt + 头",
+      "ok": true,
+      "detail": {
+        "ageSeconds": 3540,
+        "label": "价格待确认"
+      }
+    },
+    {
+      "name": "3. 事故时间线·活动商品：近一小时旧活动价 -> 价格待确认且不可下单",
+      "ok": true,
+      "detail": {
+        "ageSeconds": 3527,
+        "uiState": "price_pending_confirmation",
+        "cta": "确认实时价格"
+      }
+    },
+    {
+      "name": "4. 事故时间线·秒杀：一小时前秒杀价 -> 不降级、不返回旧价",
+      "ok": true,
+      "detail": {
+        "reason": "tier_disallows_degradation",
+        "oldPriceReturned": null
+      }
+    },
+    {
+      "name": "5. 可降级品类缓存超过档位上限 -> 同样不可用",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "6. 客户端确认闭环：故障中确认失败保持拦截；恢复后实时价放行",
+      "ok": true,
+      "detail": {
+        "recoveredPrice": 199,
+        "coalescedCalls": 1
+      }
+    },
+    {
+      "name": "7. 服务端下单兜底：客户端传旧活动价 99，订单按实时 199 成交",
+      "ok": true,
+      "detail": {
+        "orderId": "ORD-camp-1-mxc6ob74",
+        "total": 398,
+        "drift": {
+          "clientPrice": 99,
+          "livePrice": 199,
+          "delta": 100
+        }
+      }
+    },
+    {
+      "name": "8. 服务端故障时下单直接拒单、零订单：秒杀旧价无法绕过客户端成交",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "9. 端到端事故窗口回放（60 分钟、每分钟一批用户）：新链路错价订单为 0",
+      "ok": true,
+      "detail": {
+        "windowMinutes": 60,
+        "clientBlockedAttempts": 120,
+        "serverRejectedOrders": 120,
+        "newPipelineOrdersDuringOutage": 0,
+        "newWrongPriceOrders": 0,
+        "legacyWrongOrders": 120,
+        "legacyPerOrderOverchargeAvoidedYuan": 6600,
+        "recoveredOrders": [
+          {
+            "sku": "camp",
+            "total": 199
+          },
+          {
+            "sku": "flash",
+            "total": 29.9
+          }
+        ]
+      }
+    },
+    {
+      "name": "10. 资金 fail-open 回归：畸形实时价不得被强转为 0 元；合法 0 元仍可成交",
+      "ok": true,
+      "detail": {
+        "malformedRejected": 8,
+        "zeroPriceAccepted": true
+      }
+    },
+    {
+      "name": "11. 原型链键与垃圾 clientPrice 边界：__proto__ 按未知品类；坏 clientPrice 不阻单",
+      "ok": true,
+      "detail": {
+        "protoKeyHandled": true,
+        "garbageClientPriceIgnored": true
+      }
+    }
+  ],
+  "metrics": {
+    "legacyBug": "降级响应无 age/priceState，旧 UI 直接渲染为可购买",
+    "serverRejectedDuringOutage": 0,
+    "incidentReplay": {
+      "windowMinutes": 60,
+      "clientBlockedAttempts": 120,
+      "serverRejectedOrders": 120,
+      "newPipelineOrdersDuringOutage": 0,
+      "newWrongPriceOrders": 0,
+      "legacyWrongOrders": 120,
+      "legacyPerOrderOverchargeAvoidedYuan": 6600,
+      "recoveredOrders": [
+        {
+          "sku": "camp",
+          "total": 199
+        },
+        {
+          "sku": "flash",
+          "total": 29.9
+        }
+      ]
+    }
+  }
+}
