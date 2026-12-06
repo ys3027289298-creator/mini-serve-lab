@@ -1,0 +1,259 @@
+{
+  "generatedAt": "2026-12-06T18:46:07.285Z",
+  "module": "feed",
+  "scenario": "price-comparison crawler saw half products out-of-stock: offset pagination drift, unstable cursor, missing total, no source rate-limit, session params in links",
+  "totalChecks": 14,
+  "passed": 14,
+  "failed": 0,
+  "guardThreshold": 0.2,
+  "guards": {
+    "paginationErrorRate": 0,
+    "cursorInvalidationErrorRate": 0,
+    "totalEstimateErrorRate": 0.024
+  },
+  "allGuardsWithin20Pct": true,
+  "replayDeterminism": true,
+  "metrics": {
+    "guard": 0.2,
+    "guards": {
+      "paginationErrorRate": 0,
+      "cursorInvalidationErrorRate": 0,
+      "totalEstimateErrorRate": 0.024
+    },
+    "incident": {
+      "page1Last": 10,
+      "driftedPage2First": 10,
+      "skipped": 20,
+      "insertedMissed": 0
+    },
+    "drift": {
+      "truthCount": 300,
+      "offset": {
+        "missing": 100,
+        "duplicates": 100,
+        "missingRate": 0.3333,
+        "errorRate": 0.6667
+      },
+      "cursor": {
+        "missing": 0,
+        "duplicates": 0,
+        "missingRate": 0,
+        "errorRate": 0
+      }
+    },
+    "invalidation": {
+      "detected": true,
+      "silentContrast": {
+        "anchorExists": false
+      }
+    },
+    "totalEstimate": [
+      {
+        "n": 128,
+        "estimate": 128,
+        "density": 64,
+        "sampledBlocks": 2,
+        "error": 0
+      },
+      {
+        "n": 300,
+        "estimate": 300,
+        "density": 60,
+        "sampledBlocks": 5,
+        "error": 0
+      },
+      {
+        "n": 1000,
+        "estimate": 1024,
+        "density": 64,
+        "sampledBlocks": 8,
+        "error": 0.024
+      },
+      {
+        "n": 5000,
+        "estimate": 5056,
+        "density": 64,
+        "sampledBlocks": 20,
+        "error": 0.0112
+      },
+      {
+        "n": 12345,
+        "estimate": 12352,
+        "density": 64,
+        "sampledBlocks": 48,
+        "error": 0.0006
+      }
+    ],
+    "ratelimit": {
+      "concurrent": 50,
+      "allowed": 5,
+      "denied": 45,
+      "dbPageQueries": 11
+    },
+    "e2e": {
+      "synced": 200,
+      "invalid": 0,
+      "restarts": 0,
+      "estimatedTotal": 200,
+      "totalError": 0
+    },
+    "decision": {
+      "choice": "cursor",
+      "costs": {
+        "offset": 11,
+        "cursor": 18
+      },
+      "completeness": {
+        "truthCount": 300,
+        "offset": {
+          "missingCount": 100,
+          "duplicateCount": 100,
+          "missingRate": 0.3333,
+          "errorRate": 0.6667,
+          "withinGuard": false
+        },
+        "cursor": {
+          "missingCount": 0,
+          "duplicateCount": 0,
+          "missingRate": 0,
+          "errorRate": 0,
+          "withinGuard": true
+        }
+      },
+      "counterexample": "只给 offset 响应加 total 而不改分页方式：total 只告诉抓取方总页数，偏移在插入漂移下照样重复与遗漏（见 completeness.offset）。"
+    }
+  },
+  "checks": [
+    {
+      "name": "事故复现：offset 第一页后前插，第二页起点后移导致重复/跳过",
+      "ok": true,
+      "detail": {
+        "page1Last": 10,
+        "driftedPage2First": 10,
+        "skipped": 20,
+        "insertedMissed": 0
+      }
+    },
+    {
+      "name": "旧 offset 链路在高并发写入漂移下误差超过两成门（事故基线）",
+      "ok": true,
+      "detail": {
+        "missing": 100,
+        "duplicates": 100,
+        "missingRate": 0.3333,
+        "errorRate": 0.6667
+      }
+    },
+    {
+      "name": "修复后游标链路在同一剧本下零遗漏零重复（分页方式误差门）",
+      "ok": true,
+      "detail": {
+        "paginationErrorRate": 0,
+        "truth": 300
+      }
+    },
+    {
+      "name": "重放一致性：同一快照遍历两次，id 序列与商品集合完全相同",
+      "ok": true,
+      "detail": {
+        "sameSequence": true,
+        "sameSet": true,
+        "count": 300
+      }
+    },
+    {
+      "name": "游标失效识别：键找不到 -> CURSOR_INVALID(410)，不静默从头",
+      "ok": true,
+      "detail": {
+        "code": "CURSOR_INVALID",
+        "status": 410
+      }
+    },
+    {
+      "name": "游标分类电池：5 个探针分类错误率为 0（失效门 ≤ 20%）",
+      "ok": true,
+      "detail": {
+        "probes": 5,
+        "misclassified": 0,
+        "errorRate": 0
+      }
+    },
+    {
+      "name": "稳定性：只改业务字段（价格/库存/名称）排序键不变，旧游标继续有效",
+      "ok": true,
+      "detail": {
+        "afterBusinessUpdate": "cursor-still-valid"
+      }
+    },
+    {
+      "name": "总数来源：表统计密度估算相对精确 COUNT 的误差全部 ≤ 两成且标记 estimated",
+      "ok": true,
+      "detail": {
+        "maxRelativeError": 0.024,
+        "fixtures": 5
+      }
+    },
+    {
+      "name": "密度公式：ρ=采样块平均行数，T̂=ρ×总块数",
+      "ok": true,
+      "detail": {
+        "total": 600,
+        "estimated": true,
+        "source": "table_stats:block_density",
+        "method": "sampled_block_density",
+        "density": 60,
+        "sampledBlocks": 3,
+        "totalBlocks": 10
+      }
+    },
+    {
+      "name": "限流：按来源分桶，高并发爬虫被压到配额内，数据库不被打满",
+      "ok": true,
+      "detail": {
+        "concurrent": 50,
+        "allowed": 5,
+        "denied": 45,
+        "dbPageQueries": 11
+      }
+    },
+    {
+      "name": "链接：首页与分页链接剥离会话参数，比价站不再把会话串当路径",
+      "ok": true,
+      "detail": {
+        "sample": "/products/88?cursor=cur1&limit=20"
+      }
+    },
+    {
+      "name": "API 首页响应：带会话上下文生成的 links 全部干净",
+      "ok": true,
+      "detail": {
+        "removed": [
+          "sid",
+          "JSESSIONID"
+        ]
+      }
+    },
+    {
+      "name": "端到端：遍历器经 API 完整同步 200 商品，无失效游标、无静默重启",
+      "ok": true,
+      "detail": {
+        "synced": 200,
+        "invalid": 0,
+        "restarts": 0,
+        "estimatedTotal": 200,
+        "totalError": 0
+      }
+    },
+    {
+      "name": "取舍：offset/cursor 各算实现成本与完整性，按指标选择 cursor",
+      "ok": true,
+      "detail": {
+        "choice": "cursor",
+        "costScore": {
+          "offset": 11,
+          "cursor": 18
+        }
+      }
+    }
+  ]
+}
