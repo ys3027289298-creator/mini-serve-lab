@@ -1,0 +1,122 @@
+{
+  "generatedAt": "2026-12-06T17:28:31.411Z",
+  "module": "coalesce",
+  "scenario": "two-tenant order-page cross-talk incident",
+  "totalChecks": 10,
+  "passed": 10,
+  "failed": 0,
+  "metrics": {
+    "discriminantFields": [
+      "page",
+      "status",
+      "tenantId",
+      "userId"
+    ],
+    "cacheLoads": [
+      "t1",
+      "t2",
+      "t1-refresh"
+    ],
+    "merge": {
+      "downstreamCalls": 1,
+      "waiters": 2
+    },
+    "waiterTimeout": {
+      "role": "waiter",
+      "waiterFnCalls": 0
+    }
+  },
+  "checks": [
+    {
+      "name": "AST 键覆盖租户且两租户不同键",
+      "ok": true,
+      "detail": {
+        "keyT1Preview": "GET /api/orders\u001f{\"kind\":\"query\",\"where\":{\"clauses\":[{\"field\":\"page\",\"kind\":\"cmp\"",
+        "fields": [
+          "page",
+          "status",
+          "tenantId",
+          "userId"
+        ]
+      }
+    },
+    {
+      "name": "区分性字段集合等于 AST 全部条件字段，逐字段改值键必变",
+      "ok": true,
+      "detail": {
+        "fieldsChecked": 5
+      }
+    },
+    {
+      "name": "缓存键复用同一构造，60s 窗口租户隔离",
+      "ok": true,
+      "detail": {
+        "loads": [
+          "t1",
+          "t2",
+          "t1-refresh"
+        ],
+        "ttlMs": 60000
+      }
+    },
+    {
+      "name": "并发三请求合并为一次真实调用，反查得到全部等待者",
+      "ok": true,
+      "detail": {
+        "downstreamCalls": 1,
+        "reverseLookup": [
+          "W1",
+          "W2"
+        ]
+      }
+    },
+    {
+      "name": "复用关系按排查窗口保留，过期可清除",
+      "ok": true,
+      "detail": {
+        "retentionMs": 3600000
+      }
+    },
+    {
+      "name": "等待者超时：role=waiter 直接返回且不发请求，发起者仍成功",
+      "ok": true,
+      "detail": {
+        "role": "waiter",
+        "waiterFnCalls": 0
+      }
+    },
+    {
+      "name": "发起者超时：重试一次后成功，错误角色为 leader",
+      "ok": true,
+      "detail": {
+        "downstreamAttempts": 2,
+        "retries": 1
+      }
+    },
+    {
+      "name": "领导者失败后等待者独立重试一次并成功",
+      "ok": true,
+      "detail": {
+        "leaderCalls": 1,
+        "waiterCalls": 1,
+        "outcome": "waiter-retry-ok"
+      }
+    },
+    {
+      "name": "合并层租户校验：同键异租户默认隔离执行并记违规；reject 模式拒绝",
+      "ok": true,
+      "detail": {
+        "violations": 1,
+        "rejectModeCalled": 0
+      }
+    },
+    {
+      "name": "对照：接口名-only 旧键跨租户碰撞，AST 键不碰撞",
+      "ok": true,
+      "detail": {
+        "oldKeyCollides": true,
+        "newKeyIsolated": true
+      }
+    }
+  ]
+}
