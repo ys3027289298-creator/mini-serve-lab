@@ -1,0 +1,127 @@
+{
+  "generatedAt": "2026-12-06T18:03:37.397Z",
+  "module": "cart",
+  "scenario": "delisted near-expiry food still orderable via 6h cache + stale cart snapshot",
+  "totalChecks": 10,
+  "passed": 10,
+  "failed": 0,
+  "metrics": {
+    "ttlWindowMs": 21600000,
+    "naiveOrdersLeaked": 423,
+    "refreshIntervalMs": 60000,
+    "stalenessWindowMs": 60000,
+    "blockedCarts": 423,
+    "fixedOrdersCreated": 0,
+    "remediation": [
+      {
+        "sku": "food-near-expiry-batch-20261201",
+        "reason": "OFF_SHELF",
+        "code": "ITEM_OFF_SHELF",
+        "message": "商品「临期酸奶（批次B20261201）」该批次临期食品已下架召回，不能结算",
+        "occurrences": 423
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "基线：6 小时 TTL 窗口内下架对详情页不可见",
+      "ok": true,
+      "detail": {
+        "ttlHours": 6,
+        "loadsWithinWindow": 1
+      }
+    },
+    {
+      "name": "反例：旧链路（快照结算）在窗口内卖出 423 单",
+      "ok": true,
+      "detail": {
+        "naiveOrders": 423
+      }
+    },
+    {
+      "name": "修复A：每次命中重验证，下架立即反映到详情读取",
+      "ok": true,
+      "detail": {
+        "invalidDetected": 1,
+        "loaderCalls": 2
+      }
+    },
+    {
+      "name": "公式：传播延迟上界 = 校验器刷新间隔 = 可接受陈旧窗口",
+      "ok": true,
+      "detail": {
+        "W": 60000,
+        "T_refresh": 60000,
+        "delayBound": 60000,
+        "windowShrinkFactor": 360
+      }
+    },
+    {
+      "name": "修复B：间隔模式下 W 内有界陈旧、到点刷新发现下架",
+      "ok": true,
+      "detail": {
+        "staleServedAtWMinus1": true,
+        "detectedAtBoundMs": 60000
+      }
+    },
+    {
+      "name": "逐件校验：失效件给原因码/文案/细节，健康件给当前数据",
+      "ok": true,
+      "detail": {
+        "invalid": "food-near-expiry-batch-20261201",
+        "reason": "OFF_SHELF",
+        "message": "商品「临期酸奶（批次B20261201）」该批次临期食品已下架召回，不能结算"
+      }
+    },
+    {
+      "name": "回写：checkout 后购物车视图可读出哪件失效、为什么",
+      "ok": true,
+      "detail": {
+        "sku": "food-near-expiry-batch-20261201",
+        "name": "临期酸奶（批次B20261201）",
+        "qty": 1,
+        "state": "invalid",
+        "reason": "OFF_SHELF",
+        "message": "商品「临期酸奶（批次B20261201）」该批次临期食品已下架召回，不能结算",
+        "detail": {
+          "status": "off_shelf",
+          "offShelfReason": "near_expiry_recall",
+          "delistedAt": 1796580217392
+        }
+      }
+    },
+    {
+      "name": "规模验证：423 个购物车全部拦截、0 订单、回写与聚合清单完整",
+      "ok": true,
+      "detail": {
+        "blockedCarts": 423,
+        "ordersCreated": 0,
+        "remediation": [
+          {
+            "sku": "food-near-expiry-batch-20261201",
+            "reason": "OFF_SHELF",
+            "code": "ITEM_OFF_SHELF",
+            "message": "商品「临期酸奶（批次B20261201）」该批次临期食品已下架召回，不能结算",
+            "occurrences": 423
+          }
+        ]
+      }
+    },
+    {
+      "name": "纵深防御：6h 陈旧基线缓存下加购，结算仍按数据库当前状态拦截",
+      "ok": true,
+      "detail": {
+        "cacheStillStaleAtHour": 3,
+        "checkoutBlocked": true
+      }
+    },
+    {
+      "name": "混合车与健康车：只拦失效件；健康车按当前价下单；异常入口带报告",
+      "ok": true,
+      "detail": {
+        "healthyOrderTotal": 79.8,
+        "throwableGate": true
+      }
+    }
+  ]
+}

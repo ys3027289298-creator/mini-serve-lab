@@ -31,3 +31,13 @@ export function notModified(headers, validators) {
 export function canUseRange(etag) {
   return String(etag ?? "").startsWith('W/') ? { ok: false, reason: "weak" } : { ok: true };
 }
+
+// 服务端缓存重验证：命中前确认校验器、刷新间隔与可接受陈旧窗口的公式
+export {
+  refreshIntervalForWindow,
+  propagationDelayBound,
+  validatorSnapshotFresh,
+  createValidatorRefresher,
+  decideValidator,
+  createValidatedCache,
+} from "./validated-cache.mjs";
