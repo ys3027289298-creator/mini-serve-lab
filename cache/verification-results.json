@@ -1,0 +1,188 @@
+{
+  "generatedAt": "2026-12-06T18:45:41.918Z",
+  "module": "cache",
+  "scenario": "homepage Chinese contamination from URL-only cache; Vary dimensions language + device; dimension governance and gateway single declaration",
+  "taskUid": "reczz28iA15GBQY3",
+  "totalChecks": 12,
+  "passed": 12,
+  "failed": 0,
+  "metrics": {
+    "baselinePoisoning": "first-writer-wins per URL; refill flips the language",
+    "fixed": {
+      "requests": 40,
+      "hits": 36,
+      "hitRate": 0.9,
+      "totalKeys": 4,
+      "keyRatio": 1
+    },
+    "audit": [
+      {
+        "header": "accept-language",
+        "changesContent": true
+      },
+      {
+        "header": "x-device-type",
+        "changesContent": true
+      },
+      {
+        "header": "x-user-id",
+        "changesContent": false
+      }
+    ],
+    "overDimension": {
+      "users": 60,
+      "totalKeys": 60,
+      "effectiveKeys": 0,
+      "keyRatio": 0
+    },
+    "thresholdReview": {
+      "goodHitRate": 0.9333333333333333,
+      "badHitRate": 0,
+      "drop": 0.9333333333333333,
+      "reviewRequired": true
+    },
+    "recovered": {
+      "hitRate": 0.9333333333333333,
+      "keyRatio": 1,
+      "totalKeys": 4
+    },
+    "drift": {
+      "missingDevice": [
+        "x-device-type"
+      ],
+      "extraUser": [
+        "x-user-id"
+      ]
+    },
+    "allHeadersExtreme": {
+      "requests": 20,
+      "keys": 20,
+      "hits": 0
+    }
+  },
+  "checks": [
+    {
+      "name": "基线：无 Vary、URL 单键时首个中文用户把缓存定成中文桌面版",
+      "ok": true,
+      "detail": {
+        "loadsAfterSequence": 2,
+        "contamination": "zh-desktop served to en-mobile"
+      }
+    },
+    {
+      "name": "修复：语言+设备维度键使四个桶隔离，40 请求 4 次回源",
+      "ok": true,
+      "detail": {
+        "requests": 40,
+        "hits": 36,
+        "hitRate": 0.9,
+        "totalKeys": 4,
+        "keyRatio": 1
+      }
+    },
+    {
+      "name": "式子：命中比例 = 有效键数 / 总键数（3 键中 2 键被复用 -> 2/3）",
+      "ok": true,
+      "detail": {
+        "effectiveKeys": 2,
+        "totalKeys": 3,
+        "ratio": 0.6666666666666666
+      }
+    },
+    {
+      "name": "边界：审计判定语言与设备影响内容，X-User-Id 不影响",
+      "ok": true,
+      "detail": [
+        {
+          "header": "accept-language",
+          "changesContent": true
+        },
+        {
+          "header": "x-device-type",
+          "changesContent": true
+        },
+        {
+          "header": "x-user-id",
+          "changesContent": false
+        }
+      ]
+    },
+    {
+      "name": "过度维度：加入 X-User-Id 后 60 用户 60 键、零命中，键比例掉到 0",
+      "ok": true,
+      "detail": {
+        "users": 60,
+        "totalKeys": 60,
+        "effectiveKeys": 0,
+        "keyRatio": 0
+      }
+    },
+    {
+      "name": "复查规则：命中率下降超过 0.2（两成）触发维度设计复查，边界严格大于",
+      "ok": true,
+      "detail": {
+        "goodHitRate": 0.9333333333333333,
+        "badHitRate": 0,
+        "drop": 0.9333333333333333,
+        "reviewRequired": true
+      }
+    },
+    {
+      "name": "恢复：移除用户标识后同一批流量回到 56/60 命中、4 个有效键",
+      "ok": true,
+      "detail": {
+        "hitRate": 0.9333333333333333,
+        "keyRatio": 1,
+        "totalKeys": 4
+      }
+    },
+    {
+      "name": "单一来源：网关旧维度表缺设备维、私加用户维都被漂移检查检出",
+      "ok": true,
+      "detail": {
+        "missingDevice": [
+          "x-device-type"
+        ],
+        "extraUser": [
+          "x-user-id"
+        ]
+      }
+    },
+    {
+      "name": "反例复现：网关只按语言建键时，同语言不同设备的请求串到桌面版",
+      "ok": true,
+      "detail": {
+        "edgeContamination": "en-US-mobile served layout-desktop"
+      }
+    },
+    {
+      "name": "收敛网关：应用声明、网关透传 Vary，HIT/MISS 与四个桶内容正确",
+      "ok": true,
+      "detail": {
+        "cacheStatus": [
+          "MISS",
+          "MISS",
+          "HIT"
+        ],
+        "gatewayHitRate": 0.3333333333333333
+      }
+    },
+    {
+      "name": "极端反例：所有请求头都进维度时 20 个请求产生 20 个键、零命中",
+      "ok": true,
+      "detail": {
+        "requests": 20,
+        "keys": 20,
+        "hits": 0
+      }
+    },
+    {
+      "name": "回归：原有 createCache 的 TTL、失效与版本号行为不变",
+      "ok": true,
+      "detail": {
+        "ttlReloads": 2,
+        "versionAfterInvalidate": 1
+      }
+    }
+  ]
+}
