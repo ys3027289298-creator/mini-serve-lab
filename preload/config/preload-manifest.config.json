@@ -1,0 +1,131 @@
+{
+  "schema": "preload-manifest-config/v1",
+  "version": 1,
+  "sourcePage": "home",
+  "generatedAt": "2026-12-07T19:07:05.855Z",
+  "policy": {
+    "gate": "only_confirmed_unmetered",
+    "allowInferredUnmetered": true,
+    "minSamples": 200,
+    "widthThresholdBytes": 150000,
+    "highCount": 2,
+    "widthFormula": "firstHopProbability * pageBytes",
+    "inclusionRule": "expectedBytes > widthThresholdBytes"
+  },
+  "home": {
+    "pageId": "home",
+    "pagePath": "/",
+    "pageBytes": 1800000
+  },
+  "manifest": {
+    "pageCount": 2,
+    "totalBytes": 1200000,
+    "totalExpectedBytes": 517200,
+    "pages": [
+      {
+        "pageId": "msg-center",
+        "pagePath": "/messages",
+        "pageBytes": 620000,
+        "firstHopProbability": 0.46,
+        "sampleCount": 5000,
+        "hopCount": 2300,
+        "expectedBytes": 285200,
+        "rankNo": 1,
+        "priority": "high",
+        "decision": "included"
+      },
+      {
+        "pageId": "order-list",
+        "pagePath": "/orders",
+        "pageBytes": 580000,
+        "firstHopProbability": 0.4,
+        "sampleCount": 5000,
+        "hopCount": 2000,
+        "expectedBytes": 232000,
+        "rankNo": 2,
+        "priority": "high",
+        "decision": "included"
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "pageId": "msg-center",
+      "decision": "included",
+      "rejectReason": null,
+      "rankNo": 1
+    },
+    {
+      "pageId": "order-list",
+      "decision": "included",
+      "rejectReason": null,
+      "rankNo": 2
+    },
+    {
+      "pageId": "video-feed",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 93000
+    },
+    {
+      "pageId": "live-room",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 62400
+    },
+    {
+      "pageId": "mall-home",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 112000
+    },
+    {
+      "pageId": "map-nearby",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 84000
+    },
+    {
+      "pageId": "coupon-center",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 78000
+    },
+    {
+      "pageId": "news-detail",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 80000
+    },
+    {
+      "pageId": "user-profile",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 81600
+    },
+    {
+      "pageId": "search-results",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 88000
+    },
+    {
+      "pageId": "settings",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 64400
+    },
+    {
+      "pageId": "about",
+      "decision": "excluded",
+      "rejectReason": "below_width_threshold",
+      "expectedBytes": 87000
+    },
+    {
+      "pageId": "new-campaign-x",
+      "decision": "excluded",
+      "rejectReason": "insufficient_samples",
+      "expectedBytes": 333333
+    }
+  ]
+}
