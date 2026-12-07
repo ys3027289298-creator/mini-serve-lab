@@ -2,5 +2,9 @@
   "name": "mini-serve-lab",
   "type": "module",
   "private": true,
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "gate:history": "node gate/scripts/gen-history.mjs",
+    "gate:compare": "node gate/scripts/compare.mjs"
+  }
 }
