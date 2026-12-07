@@ -2,5 +2,9 @@
   "name": "mini-serve-lab",
   "type": "module",
   "private": true,
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "test:egress": "node --test egress/test/egress.test.mjs charset/test/charset.test.mjs contenttype/test/contenttype.test.mjs negotiate/test/negotiate.test.mjs compress/test/compress.test.mjs chunked/test/chunked.test.mjs",
+    "bench:egress": "node bench/http-egress-incident.mjs"
+  }
 }

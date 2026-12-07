@@ -36,3 +36,35 @@ export function chunkSize(total, { min = 8192, max = 65536 } = {}) {
 export function hasTerminator(body) {
   return /(^|\r\n)0\r\n\r\n$/.test(String(body ?? ""));
 }
+
+// —— Buffer 级分帧：长度按真实字节算，gzip 二进制与多字节中文都安全 ——
+// 压缩后又决定不声明 Content-Length 时，走 Transfer-Encoding: chunked 用这套帧。
+export function encodeBuffer(chunks) {
+  const list = Array.isArray(chunks) ? chunks : [chunks];
+  const parts = [];
+  for (const c of list) {
+    const buf = Buffer.isBuffer(c) ? c : Buffer.from(String(c ?? ""), "utf8");
+    parts.push(Buffer.from(`${buf.length.toString(16)}\r\n`, "ascii"));
+    parts.push(buf);
+    parts.push(Buffer.from("\r\n", "ascii"));
+  }
+  parts.push(Buffer.from("0\r\n\r\n", "ascii"));
+  return Buffer.concat(parts);
+}
+
+// 解码 Buffer 分帧，拼回原始字节（二进制安全）
+export function decodeBuffer(wire) {
+  const buf = Buffer.isBuffer(wire) ? wire : Buffer.from(String(wire ?? ""), "binary");
+  const out = [];
+  let i = 0;
+  while (i < buf.length) {
+    const nl = buf.indexOf(0x0a, i); // \n
+    if (nl < 0) break;
+    const size = parseInt(buf.subarray(i, nl).toString("ascii").trim(), 16);
+    if (!Number.isFinite(size) || size === 0) break; // 结束块
+    const start = nl + 1;
+    out.push(buf.subarray(start, start + size));
+    i = start + size + 2; // 跳过块体后的 \r\n
+  }
+  return Buffer.concat(out);
+}

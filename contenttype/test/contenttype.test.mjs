@@ -1,7 +1,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, best, splitParams, hasCharset } from '../src/contenttype.mjs';
+import { parse, best, splitParams, hasCharset, typeForFormat, withCharset, baseType, sameType, isJsonContentType } from '../src/contenttype.mjs';
 
 test('解析单个类型', () => {
   assert.equal(parse('application/json')[0].type, 'application/json');
@@ -42,4 +42,39 @@ test('字符集匹配置为真', () => {
 });
 test('字符集不同为假', () => {
   assert.equal(hasCharset('text/html; charset=gbk'), false);
+});
+
+// —— 事故修复：声明的类型必须和序列化方式一致 ——
+test('json 序列化对应 application/json', () => {
+  assert.equal(typeForFormat('json'), 'application/json');
+});
+test('text 序列化对应 text/plain', () => {
+  assert.equal(typeForFormat('text'), 'text/plain');
+});
+test('直接传完整类型原样归一认可', () => {
+  assert.equal(typeForFormat('APPLICATION/JSON'), 'application/json');
+  assert.equal(typeForFormat('text/plain; charset=utf-8'), 'text/plain');
+});
+test('未知格式抛错而不是悄悄默认 JSON', () => {
+  assert.throws(() => typeForFormat('xml'), /未知序列化格式/);
+  assert.throws(() => typeForFormat(''), /缺少序列化格式/);
+});
+test('出口统一补 utf-8 字符集', () => {
+  assert.equal(withCharset('application/json'), 'application/json; charset=utf-8');
+  assert.equal(withCharset('text/plain'), 'text/plain; charset=utf-8');
+});
+test('老代码写的 gbk 字符集被出口覆盖成 utf-8', () => {
+  assert.equal(withCharset('text/plain; charset=gbk'), 'text/plain; charset=utf-8');
+});
+test('字符集大小写归一', () => {
+  assert.equal(withCharset('application/json; charset=UTF-8'), 'application/json; charset=utf-8');
+});
+test('比较类型忽略参数', () => {
+  assert.equal(baseType('text/plain; charset=gbk'), 'text/plain');
+  assert.equal(sameType('text/plain; charset=utf-8', 'text/plain; charset=gbk'), true);
+  assert.equal(sameType('application/json', 'text/plain'), false);
+});
+test('JSON 类型判定', () => {
+  assert.equal(isJsonContentType('application/json; charset=utf-8'), true);
+  assert.equal(isJsonContentType('text/plain; charset=utf-8'), false);
 });
